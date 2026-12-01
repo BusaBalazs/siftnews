@@ -1,0 +1,259 @@
+
+# III. FELHASZNÁLÁSI FELTÉTELEK
+# TERMS OF USE
+
+## 1. Általános rendelkezések
+
+Jelen Felhasználási Feltételek a Shift News weboldal (a továbbiakban: „Weboldal”) használatának szabályait határozzák meg.
+
+A Weboldal használatával a látogató elfogadja a jelen feltételeket.
+
+A Weboldal üzemeltetője:
+
+- **Név / cégnév:** [üzemeltető neve]
+- **E-mail:** [kapcsolattartási e-mail-cím]
+- **Weboldal:** [weboldal címe]
+
+A Shift News célja, hogy magyar és angol nyelven hozzáférhető, tematikusan rendszerezett hírtartalmakat és szerkesztett összefoglalókat biztosítson.
+
+##Mesterséges intelligencia alkalmazása
+
+A Shift News a hírtartalmak előállítása és feldolgozása során mesterséges intelligenciát alkalmazhat.
+
+Az AI közreműködésével készülhetnek többek között:
+- hírek összefoglalói és rövidített változatai;
+- idegen nyelvű tartalmak fordításai;
+- címek, leírások és kategóriabesorolások;
+- tematikus kivonatok és háttérinformációk;
+- automatikusan előállított hanganyagok.
+
+Az AI-technológiák alkalmazása ellenére előfordulhatnak pontatlanságok, félreértelmezések, hiányzó információk vagy téves fordítások.
+
+A Shift News törekszik a tartalmak minőségének és megbízhatóságának biztosítására, azonban nem garantálja, hogy minden AI közreműködésével előállított tartalom hibátlan vagy teljes körű.
+
+A látogatóknak javasoljuk, hogy fontos vagy döntést befolyásoló információk esetén tekintsék meg az eredeti hírforrást is.
+
+Az AI által generált tartalmak általános tájékoztatási célt szolgálnak, és nem helyettesítik az eredeti forrásokat, illetve a megfelelő szakmai tájékoztatást.
+
+## 2. A szolgáltatás jellege
+
+A Shift News digitális hírplatform, amely többek között az alábbi témakörökben tesz közzé tartalmakat:
+
+- Technológia;
+- Politika;
+- Tudomány;
+- Gazdaság;
+- Társadalom;
+- Egyéb témák.
+
+A Weboldalon megjelenő tartalmak között saját szerkesztésű összefoglalók, hírszemlék, elemző jellegű ismertetők és külső forrásokra mutató hivatkozások is szerepelhetnek.
+
+A Weboldal nem minősül hivatalos hírügynökségnek, és a tartalmak nem helyettesítik az eredeti források elolvasását.
+
+## 3. A tartalmak pontossága és felelősség
+
+A Shift News törekszik arra, hogy a közzétett információk pontosak, naprakészek és ellenőrizhető forrásokon alapuljanak.
+
+A hírek összefoglalása és feldolgozása során előfordulhatnak pontatlanságok, hiányosságok vagy késedelmes frissítések.
+
+A látogatóknak fontos döntések előtt javasoljuk az eredeti források és az elsődleges dokumentumok megtekintését.
+
+A Weboldalon megjelenő tartalmak általános tájékoztatási célt szolgálnak, nem minősülnek jogi, pénzügyi, egészségügyi vagy más szakmai tanácsadásnak.
+
+A jelen pont nem korlátozza az üzemeltető olyan felelősségét, amelynek kizárását vagy korlátozását jogszabály nem teszi lehetővé.
+
+## 4. Külső hivatkozások és források
+
+A Weboldal külső weboldalakra, hírportálokra és egyéb információforrásokra mutató hivatkozásokat tartalmazhat.
+
+A külső oldalak tartalmáért, elérhetőségéért, adatkezelési gyakorlatáért és biztonságáért azok üzemeltetői felelnek.
+
+A külső hivatkozások elhelyezése önmagában nem jelenti az adott oldal teljes tartalmának vagy álláspontjának jóváhagyását.
+
+A külső forrásokból származó tartalmak felhasználására az adott tartalom jogosultjainak feltételei és a vonatkozó jogszabályok irányadók.
+
+## 5. Szerzői jogok és tartalomfelhasználás
+
+A Weboldal saját arculati elemei, szerkesztett szövegei, grafikai megoldásai és egyéb eredeti tartalmai szerzői jogi védelem alatt állhatnak.
+
+A látogatók a Weboldal tartalmait személyes, nem kereskedelmi célból megtekinthetik és a jogszabályok által megengedett keretek között hivatkozhatnak rájuk.
+
+A tartalmak engedély nélküli tömeges másolása, újraközlése, kereskedelmi célú felhasználása vagy automatizált letöltése nem megengedett, kivéve, ha azt jogszabály vagy a jogosult kifejezett engedélye lehetővé teszi.
+
+A harmadik féltől származó szövegek, képek, videók és egyéb anyagok felhasználására azok jogosultjainak feltételei vonatkoznak.
+
+## 6. A látogatók magatartása
+
+A Weboldal látogatói kötelesek a szolgáltatást jogszerűen, mások jogainak tiszteletben tartásával használni.
+
+Tilos különösen:
+
+- a Weboldal működésének szándékos akadályozása;
+- jogosulatlan hozzáférési kísérlet;
+- a Weboldal infrastruktúrájának túlterhelése vagy károsítása;
+- rosszindulatú kód vagy automatizált támadás alkalmazása;
+- mások személyes adatainak vagy jogainak megsértése;
+- a Weboldal tartalmának jogellenes felhasználása.
+
+Az üzemeltető jogosult a biztonságos működés érdekében technikai és szervezési intézkedéseket tenni.
+
+## 7. A szolgáltatás elérhetősége és módosítása
+
+Az üzemeltető törekszik a Weboldal folyamatos elérhetőségének biztosítására, de nem garantálja a megszakítás nélküli működést.
+
+Karbantartás, technikai hiba, külső szolgáltatói probléma vagy más előre nem látható esemény miatt a Weboldal részben vagy egészben átmenetileg elérhetetlenné válhat.
+
+Az üzemeltető fenntartja a jogot a Weboldal tartalmának, megjelenésének és funkcióinak módosítására, fejlesztésére vagy megszüntetésére.
+
+## 8. Adatvédelem
+
+A Weboldal használata során megvalósuló személyesadat-kezelésre az Adatkezelési Tájékoztató rendelkezései vonatkoznak.
+
+Az Adatkezelési Tájékoztató a Weboldalon külön oldalon érhető el.
+
+## 9. A Felhasználási Feltételek módosítása
+
+Az üzemeltető jogosult jelen feltételeket módosítani.
+
+A módosított változat a Weboldalon történő közzététellel válik elérhetővé. A dokumentum tetején feltüntetjük a hatálybalépés dátumát.
+
+## 10. Irányadó jog és jogviták
+
+A jelen feltételekre – az alkalmazandó kötelező jogszabályok figyelembevételével – Magyarország joga irányadó.
+
+A felek az esetleges vitákat elsődlegesen békés úton igyekeznek rendezni.
+
+Amennyiben ez nem vezet eredményre, a jogvita elbírálására az illetékes magyar bíróság jogosult, a kötelező fogyasztóvédelmi és joghatósági szabályok figyelembevételével.
+
+---
+
+## English Version
+
+## 1. General Provisions
+
+These Terms of Use govern access to and use of the Shift News website (the “Website”).
+
+By accessing or using the Website, visitors agree to these Terms.
+
+Website operator:
+
+- **Name / Company:** [operator's full legal name]
+- **Email:** [contact email]
+- **Website:** [website URL]
+
+Shift News aims to provide accessible, categorised news content and editorial summaries in Hungarian and English.
+
+## Use of Artificial Intelligence
+
+Shift News may use artificial intelligence in the creation and processing of news content.
+
+AI may be used, among other things, to generate:
+- news summaries and shortened versions of articles;
+- translations of foreign-language content;
+- headlines, descriptions and category classifications;
+- thematic extracts and background information;
+- automatically generated audio content.
+
+Despite the use of AI technologies, inaccuracies, misinterpretations, missing information or translation errors may occur.
+
+Shift News makes reasonable efforts to maintain the quality and reliability of its content but does not guarantee that all AI-assisted or AI-generated content is completely accurate or comprehensive.
+
+Visitors are encouraged to consult the original news sources, particularly when dealing with important information or information that may influence decisions.
+
+AI-generated content is provided for general informational purposes and does not replace original sources or appropriate professional advice.
+
+## 2. Nature of the Service
+
+Shift News is a digital news platform covering topics including:
+
+- Technology;
+- Politics;
+- Science;
+- Business and Economy;
+- Society;
+- Other topics.
+
+The Website may contain original editorial summaries, news digests, explanatory articles and links to external sources.
+
+The Website is not an official news agency. Its content does not replace consulting the original sources.
+
+## 3. Accuracy of Content and Liability
+
+Shift News makes reasonable efforts to ensure that published information is accurate, current and based on verifiable sources.
+
+However, summaries and processed news content may contain inaccuracies, omissions or delays.
+
+Visitors are encouraged to consult original sources and primary documents before making important decisions.
+
+Content published on the Website is provided for general informational purposes only and does not constitute legal, financial, medical or other professional advice.
+
+Nothing in these Terms excludes or limits liability where such exclusion or limitation is prohibited by applicable law.
+
+## 4. External Links and Sources
+
+The Website may contain links to external websites, news portals and other information sources.
+
+The operators of those external websites are responsible for their content, availability, privacy practices and security.
+
+The inclusion of an external link does not constitute endorsement of the entire content or position of that website.
+
+Third-party content remains subject to the applicable rights holders' terms and relevant laws.
+
+## 5. Copyright and Use of Content
+
+The Website's original branding, editorial texts, graphic elements and other original materials may be protected by copyright.
+
+Visitors may view the content for personal, non-commercial purposes and refer to it within the limits permitted by applicable law.
+
+Unauthorised mass copying, republication, commercial exploitation or automated downloading of Website content is prohibited unless permitted by law or expressly authorised by the relevant rights holder.
+
+Third-party texts, images, videos and other materials remain subject to the terms of their respective rights holders.
+
+## 6. Acceptable Use
+
+Visitors must use the Website lawfully and respect the rights of others.
+
+The following activities are prohibited:
+
+- intentionally disrupting the operation of the Website;
+- attempting unauthorised access;
+- overloading or damaging the Website's infrastructure;
+- using malicious code or automated attacks;
+- violating the personal rights or privacy of others;
+- using Website content unlawfully.
+
+The operator may implement technical and organisational measures to maintain the security of the Website.
+
+## 7. Availability and Changes to the Service
+
+The operator makes reasonable efforts to keep the Website available but does not guarantee uninterrupted access.
+
+The Website may become temporarily or partially unavailable due to maintenance, technical failures, third-party service disruptions or other unforeseen events.
+
+The operator reserves the right to modify, update or discontinue Website content, design and features.
+
+## 8. Privacy
+
+The processing of personal data in connection with the Website is governed by the Privacy Policy, which is available as a separate document on the Website.
+
+## 9. Changes to These Terms
+
+The operator may amend these Terms from time to time.
+
+The amended version will be published on the Website. The effective date will be displayed at the beginning of the document.
+
+## 10. Governing Law and Disputes
+
+These Terms shall be governed by the laws of Hungary, subject to any mandatory applicable legal provisions.
+
+The parties shall endeavour to resolve disputes amicably in the first instance.
+
+If an amicable resolution cannot be reached, disputes shall be submitted to the competent Hungarian courts, subject to mandatory consumer protection and jurisdiction rules.
+
+---
+
+**Document status:** Draft – to be completed and reviewed before publication.
+
+**Effective date:** [YYYY-MM-DD]
+
+**Operator:** [full legal name]

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Timestamp } from "firebase/firestore";
-import { getPopularArticles, relativeTime, sortArticles } from "./helpers.js";
+import { getPopularArticles, groupArticlesByAge, relativeTime } from "./helpers.js";
 
 test("relative time accepts Firestore timestamps and formatted dates without changing ISO dates", () => {
   const originalNow = Date.now;
@@ -29,15 +29,24 @@ test("recent articles sort correctly across supported date formats", () => {
   assert.deepEqual(getPopularArticles(articles).map((article) => article.id), ["newest", "middle", "older"]);
 });
 
-test("feed sorting orders across categories without mutating articles", () => {
-  const articles = [
-    { id: "older", category: "Politics", score: 90, publishedAt: "2026-11-16T20:00:00Z" },
-    { id: "newest", category: "Science", score: 70, publishedAt: Timestamp.fromDate(new Date("2026-11-16T22:00:00Z")) },
-    { id: "middle", category: "Politics", score: 80, publishedAt: "November 16, 2026 at 10:31:44\u202fPM UTC+1" },
-    { id: "unknown", category: "Science", score: null, publishedAt: "invalid date" },
-    { id: "missing", category: "Science", publishedAt: null },
-  ];
-  assert.deepEqual(sortArticles(articles, "latest").map((a) => a.id), ["newest", "middle", "older", "unknown", "missing"]);
-  assert.deepEqual(sortArticles(articles, "score").map((a) => a.id), ["older", "middle", "newest", "unknown", "missing"]);
-  assert.deepEqual(articles.map((a) => a.id), ["older", "newest", "middle", "unknown", "missing"]);
+test("feed groups articles by age in days, newest first, without mutating the input", () => {
+  const originalNow = Date.now;
+  Date.now = () => Date.parse("2026-11-16T22:30:00Z");
+  try {
+    const articles = [
+      { id: "twoDays", publishedAt: "2026-11-14T20:00:00Z" },
+      { id: "recent", publishedAt: Timestamp.fromDate(new Date("2026-11-16T22:00:00Z")) },
+      { id: "unknown", publishedAt: "invalid date" },
+      { id: "oneDay", publishedAt: "2026-11-15T21:00:00Z" },
+      { id: "earlier", publishedAt: "2026-11-16T12:00:00Z" },
+    ];
+    const groups = groupArticlesByAge(articles);
+    assert.deepEqual(
+      groups.map((g) => [g.days, g.articles.map((a) => a.id)]),
+      [[0, ["recent", "earlier"]], [1, ["oneDay"]], [2, ["twoDays", "unknown"]]],
+    );
+    assert.deepEqual(articles.map((a) => a.id), ["twoDays", "recent", "unknown", "oneDay", "earlier"]);
+  } finally {
+    Date.now = originalNow;
+  }
 });

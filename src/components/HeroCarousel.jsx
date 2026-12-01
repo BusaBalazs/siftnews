@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { relativeTime, categoryLabel } from "../lib/helpers";
-import CategoryIcon from "./CategoryIcon";
+import CategoryIcon, { iconKey } from "./CategoryIcon";
 
 function HeroCopy({ article, lang, t, onOpen, exiting = false, onExitEnd }) {
   const publishedTime = relativeTime(article.publishedAt, lang);
@@ -12,13 +12,13 @@ function HeroCopy({ article, lang, t, onOpen, exiting = false, onExitEnd }) {
       aria-hidden={exiting || undefined}
       onAnimationEnd={onExitEnd}
     >
-      <div className="category-kicker"><CategoryIcon category={article.category} /><span>{categoryLabel(article.category, lang)}</span><i /></div>
+      <div className={`category-kicker cat-${iconKey(article.category)}`}><CategoryIcon category={article.category} /><span>{categoryLabel(article.category, lang)}</span></div>
       <h1><button disabled={exiting} onClick={() => onOpen(article)}>{article[lang].title}</button></h1>
       <p className="hero-excerpt">{article[lang].excerpt}</p>
       <div className="hero-meta">
         <span>{article.siteName}</span><span>•</span><span>{t.by} {article.author}</span>
         {publishedTime && <><span>•</span><span>{publishedTime}</span></>}
-        <span>•</span><span>{t.score}: {article.score}</span>
+        <span className="hero-score-sep">•</span><span className="hero-score">{t.score}: {article.score}</span>
       </div>
       <button disabled={exiting} className="read-more" onClick={() => onOpen(article)}>{t.readMore} <ArrowRight size={17} /></button>
     </div>

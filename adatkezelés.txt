@@ -1,0 +1,163 @@
+# SHIFT NEWS
+## Jogi dokumentumok / Legal Documents
+
+**Weboldal:** [https://shiftnews.hu – ellenőrizendő domain]  
+**Hatályos:** [ÉÉÉÉ.HH.NN.]  
+**Üzemeltető:** [üzemeltető teljes neve / vállalkozás neve]
+
+---
+
+# I. ADATKEZELÉSI TÁJÉKOZTATÓ
+# PRIVACY POLICY
+
+## 1. Általános információk
+
+A Shift News (a továbbiakban: „Weboldal”) egy magyar és angol nyelven elérhető digitális hírplatform, amely technológiai, tudományos, politikai, gazdasági és társadalmi témájú híreket és szerkesztett tartalmakat tesz közzé.
+
+A Weboldal üzemeltetője:
+
+- **Név / cégnév:** [üzemeltető neve]
+- **Székhely / lakcím:** [cím]
+- **E-mail:** [adatvédelmi vagy kapcsolattartási e-mail-cím]
+- **Weboldal:** [weboldal címe]
+- **Adatkezelő képviselője:** [név, ha releváns]
+
+Az adatkezelő felel a Weboldal használata során megvalósuló személyesadat-kezelésekért.
+
+Jelen tájékoztató az Európai Parlament és a Tanács (EU) 2016/679 rendelete (GDPR), valamint a vonatkozó magyar adatvédelmi jogszabályok alapján készült.
+
+## 2. Milyen adatokat kezelünk?
+
+A Shift News elsődlegesen nyilvánosan elérhető szerkesztett tartalmakat szolgáltat. A Weboldal böngészése önmagában nem feltétlenül igényel regisztrációt vagy személyes adatok megadását.
+
+A Weboldal működésétől és az igénybe vett funkcióktól függően az alábbi adatokat kezelhetjük:
+
+### 2.1. Technikai adatok és szervernaplók
+
+A Weboldal biztonságos és megfelelő működésének biztosítása érdekében a tárhely- és infrastruktúra-szolgáltatók technikai adatokat rögzíthetnek, például:
+
+- IP-cím;
+- a hozzáférés időpontja;
+- a megnyitott oldal vagy erőforrás címe;
+- böngésző típusa és verziója;
+- operációs rendszer;
+- a kapcsolódás technikai adatai.
+
+**Az adatkezelés célja:** a Weboldal működésének biztosítása, hibakeresés, visszaélések megelőzése és informatikai biztonság.
+
+**Jogalap:** az adatkezelő jogos érdeke (GDPR 6. cikk (1) bekezdés f) pont).
+
+**Megőrzési idő:** [a szervernaplók tényleges megőrzési ideje].
+
+### 2.2. Kapcsolatfelvétel
+
+Amennyiben e-mailben vagy a Weboldalon elérhető kapcsolatfelvételi felületen keresztül kapcsolatba lépsz velünk, az üzenet megválaszolásához szükséges adatokat kezelhetjük.
+
+Ilyen adatok lehetnek:
+
+- név;
+- e-mail-cím;
+- az üzenet tartalma;
+- a kapcsolatfelvétel időpontja.
+
+**Az adatkezelés célja:** a megkeresések megválaszolása és az ügyintézés.
+
+**Jogalap:** az érintett hozzájárulása, illetve a megkeresés jellegétől függően az adatkezelő jogos érdeke vagy szerződéskötést megelőző lépések megtétele.
+
+**Megőrzési idő:** a megkeresés lezárásától számított [megőrzési idő], kivéve, ha jogszabály hosszabb megőrzést ír elő.
+
+### 2.3. Hírlevél és elektronikus értesítések
+
+Amennyiben a Shift News hírlevélre vagy rendszeres elektronikus értesítésekre történő feliratkozást biztosít, a feliratkozás során megadott e-mail-címet és az ehhez kapcsolódó hozzájárulási adatokat kezelhetjük.
+
+**Az adatkezelés célja:** hírekkel, frissítésekkel és a szolgáltatással kapcsolatos információkkal történő kapcsolattartás.
+
+**Jogalap:** az érintett önkéntes hozzájárulása.
+
+A hozzájárulás bármikor visszavonható a levelekben található leiratkozási lehetőségen keresztül, vagy az adatkezelőnek küldött üzenettel.
+
+**Megjegyzés:** ezt a fejezetet csak akkor kell alkalmazni, ha a hírlevél-funkció ténylegesen működik.
+
+### 2.4. Felhasználói fiókok és előfizetések
+
+Amennyiben a Shift News később regisztrációs, előfizetési vagy fizetős tartalmakhoz kapcsolódó funkciókat vezet be, az ezekhez szükséges személyes adatok kezeléséről külön, részletes tájékoztatást biztosítunk.
+
+Ez kiterjedhet a felhasználói fiók adataira, az előfizetés állapotára, a számlázási adatokra és a fizetési szolgáltató által kezelt tranzakciós adatokra.
+
+A konkrét adatkezelési célokat, jogalapokat, megőrzési időket és szolgáltatókat az adott funkció bevezetése előtt pontosítjuk.
+
+## 3. Sütik (cookie-k) és hasonló technológiák
+
+A Weboldal működéséhez szükséges sütiket és hasonló technológiákat alkalmazhatunk.
+
+Ezek célja lehet:
+
+- a Weboldal alapvető működésének biztosítása;
+- a nyelvi beállítások megjegyzése;
+- a felhasználói munkamenet fenntartása;
+- a biztonságos működés támogatása.
+
+Amennyiben a Weboldal statisztikai vagy marketingcélú sütiket is használ, ezek alkalmazására – ahol ezt jogszabály előírja – előzetes hozzájárulást kérünk.
+
+A sütibeállítások a böngészőben is kezelhetők.
+
+**A ténylegesen használt sütik listája és megőrzési ideje:** [kitöltendő, a weboldal technikai ellenőrzése alapján].
+
+## 4. Adatfeldolgozók és külső szolgáltatók
+
+A Weboldal működtetése során külső technológiai szolgáltatók közreműködését vehetjük igénybe.
+
+A projekt jelenlegi technológiai környezetében ilyen szolgáltatás lehet:
+
+- **Oracle Cloud Infrastructure:** szerver-infrastruktúra és háttérrendszer működtetése.
+- **Google Firebase / Google Cloud:** az alkalmazás adatainak tárolása és kapcsolódó felhőszolgáltatások.
+- **[Egyéb szolgáltató]:** [szolgáltatás és adatkezelési szerep].
+
+A szolgáltatók az adatkezelő utasításai szerint, a szolgáltatás nyújtásához szükséges mértékben kezelhetnek adatokat, amennyiben adatfeldolgozóként járnak el.
+
+A konkrét szolgáltatók, adatfeldolgozói szerepkörök, adatfeldolgozási helyek és esetleges harmadik országba történő adattovábbítások részleteit a tényleges szolgáltatói szerződések és beállítások alapján kell meghatározni.
+
+## 5. Adattovábbítás
+
+Személyes adatokat harmadik fél részére kizárólag megfelelő jogalappal, a szolgáltatás működtetéséhez szükséges mértékben vagy jogszabályi kötelezettség alapján továbbítunk.
+
+Ha az adatok az Európai Gazdasági Térségen kívüli országba kerülnek, az adattovábbításra a GDPR V. fejezetében meghatározott garanciák alkalmazandók.
+
+## 6. Az érintettek jogai
+
+A személyes adatok érintettjeként jogosult vagy:
+
+- tájékoztatást kérni a személyes adataid kezeléséről;
+- hozzáférést kérni a kezelt adatokhoz;
+- kérni a pontatlan adatok helyesbítését;
+- kérni az adatok törlését, amennyiben annak jogszabályi feltételei fennállnak;
+- kérni az adatkezelés korlátozását;
+- tiltakozni a jogos érdeken alapuló adatkezelés ellen;
+- hozzájáruláson alapuló adatkezelés esetén a hozzájárulást visszavonni;
+- élni az adathordozhatósághoz való joggal, amennyiben annak feltételei fennállnak.
+
+Kérelmedet az alábbi e-mail-címen küldheted el:
+
+**[adatvédelmi kapcsolattartási e-mail-cím]**
+
+A kérelmeket a GDPR szerinti határidőn belül kezeljük.
+
+## 7. Jogorvoslati lehetőségek
+
+Amennyiben úgy ítéled meg, hogy személyes adataid kezelése sérti a vonatkozó jogszabályokat, elsősorban az adatkezelőhöz fordulhatsz.
+
+Panaszt tehetsz a felügyeleti hatóságnál:
+
+**Nemzeti Adatvédelmi és Információszabadság Hatóság (NAIH)**
+
+- Cím: 1055 Budapest, Falk Miksa utca 9–11.
+- Weboldal: https://www.naih.hu
+- E-mail: ugyfelszolgalat@naih.hu
+
+Jogosult vagy továbbá bírósághoz fordulni az alkalmazandó jogszabályok szerint.
+
+## 8. A tájékoztató módosítása
+
+Fenntartjuk a jogot jelen tájékoztató módosítására, különösen a Weboldal funkcióinak, technológiai hátterének vagy a vonatkozó jogszabályoknak a változása esetén.
+
+A mindenkor hatályos változat a Weboldalon érhető el.

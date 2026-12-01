@@ -7,9 +7,10 @@ import PopularModal from "./components/PopularModal";
 import ArticleModal from "./components/ArticleModal";
 import LoadingState from "./components/LoadingState";
 import EmptyState from "./components/EmptyState";
+import LegalPage from "./components/LegalPage";
 import { STRINGS } from "./i18n/strings";
 import { useArticles } from "./hooks/useArticles";
-import { getPopularArticles, sortArticles } from "./lib/helpers";
+import { getPopularArticles, groupArticlesByAge } from "./lib/helpers";
 import { getLikedIds, toggleLike } from "./lib/likes";
 
 // Default theme follows the OS/browser color-scheme preference; the
@@ -21,16 +22,32 @@ function getPreferredTheme() {
     : "light";
 }
 
+const LEGAL_ROUTES = { "/privacy": "privacy", "/terms": "terms", "/imprint": "imprint" };
+
+function getLegalPage() {
+  return LEGAL_ROUTES[window.location.hash.replace(/^#/, "")] ?? null;
+}
+
 export default function App() {
   const [theme, setTheme] = useState(getPreferredTheme);
   const [lang, setLang] = useState("hu");
   const [category, setCategory] = useState("all");
-  const [sortBy, setSortBy] = useState("latest");
   const [active, setActive] = useState(null);
   const [scrollPct, setScrollPct] = useState(0);
   const [themeTouched, setThemeTouched] = useState(false);
   const [likedIds, setLikedIds] = useState(() => getLikedIds());
   const [popularOpen, setPopularOpen] = useState(false);
+  const [legalPage, setLegalPage] = useState(getLegalPage);
+
+  useEffect(() => {
+    const onHash = () => setLegalPage(getLegalPage());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const showHome = () => {
+    if (window.location.hash) window.location.hash = "#/";
+  };
 
   const { articles, categories, loading, error, empty, bumpLikes } =
     useArticles();
@@ -42,15 +59,14 @@ export default function App() {
     [articles],
   );
 
-  const feedArticles = useMemo(
+  const feedGroups = useMemo(
     () =>
-      sortArticles(
+      groupArticlesByAge(
         category === "all"
           ? articles
           : articles.filter((a) => a.category === category),
-        sortBy,
       ),
-    [articles, category, sortBy],
+    [articles, category],
   );
 
   const popular = useMemo(() => getPopularArticles(articles, 6), [articles]);
@@ -117,24 +133,29 @@ export default function App() {
         setTheme={handleSetTheme}
         categories={categories}
         category={category}
-        setCategory={setCategory}
+        setCategory={(c) => {
+          setCategory(c);
+          showHome();
+        }}
       />
 
       <main className="page-width main-content">
-        {loading && <LoadingState label={t.loading} />}
+        {legalPage && <LegalPage page={legalPage} lang={lang} t={t} />}
 
-        {!loading && error && (
+        {!legalPage && loading && <LoadingState label={t.loading} />}
+
+        {!legalPage && !loading && error && (
           <EmptyState title={t.errorTitle} subtitle={t.errorSubtitle} />
         )}
 
-        {!loading && !error && empty && (
+        {!legalPage && !loading && !error && empty && (
           <EmptyState
             title={t.noArticlesTitle}
             subtitle={t.noArticlesSubtitle}
           />
         )}
 
-        {!loading && !error && !empty && (
+        {!legalPage && !loading && !error && !empty && (
           <>
             <div className="news-layout">
               <div className="news-main">
@@ -144,42 +165,38 @@ export default function App() {
                   t={t}
                   onOpen={setActive}
                 />
-                <div className="feed-heading section-heading">
-                  <h2>{sortBy === "latest" ? t.trending : t.scoreHeading}</h2>
-                  <div />
-                  <div className="feed-sort">
-                    <label htmlFor="article-sort">{t.sortLabel}</label>
-                    <select
-                      id="article-sort"
-                      value={sortBy}
-                      onChange={(event) => setSortBy(event.target.value)}
-                    >
-                      <option value="latest">{t.sortLatest}</option>
-                      <option value="score">{t.sortScore}</option>
-                    </select>
-                  </div>
-                  <button
-                    className="popular-mobile-button"
-                    onClick={() => setPopularOpen(true)}
-                  >
-                    {t.popularButton} →
-                  </button>
-                </div>
-                <section
-                  className="article-grid"
-                  aria-label={sortBy === "latest" ? t.trending : t.scoreHeading}
-                >
-                  {feedArticles.map((a) => (
-                    <ArticleCard
-                      key={a.id ?? a.url + a.publishedAt}
-                      a={a}
-                      lang={lang}
-                      onOpen={setActive}
-                      liked={likedIds.has(a.id)}
-                      onToggleLike={handleToggleLike}
-                    />
-                  ))}
-                </section>
+                {feedGroups.map((group, i) => {
+                  const heading =
+                    group.days === 0 ? t.trending : t.daysAgo(group.days);
+                  return (
+                    <React.Fragment key={group.days}>
+                      <div className="feed-heading section-heading">
+                        <h2>{heading}</h2>
+                        <div />
+                        {i === 0 && (
+                          <button
+                            className="popular-mobile-button"
+                            onClick={() => setPopularOpen(true)}
+                          >
+                            {t.popularButton} →
+                          </button>
+                        )}
+                      </div>
+                      <section className="article-grid" aria-label={heading}>
+                        {group.articles.map((a) => (
+                          <ArticleCard
+                            key={a.id ?? a.url + a.publishedAt}
+                            a={a}
+                            lang={lang}
+                            onOpen={setActive}
+                            liked={likedIds.has(a.id)}
+                            onToggleLike={handleToggleLike}
+                          />
+                        ))}
+                      </section>
+                    </React.Fragment>
+                  );
+                })}
               </div>
 
               <PopularRail
@@ -192,22 +209,19 @@ export default function App() {
           </>
         )}
       </main>
-      <footer className="page-width site-footer">
-        <a href="#top" className="footer-brand">
+      <footer className="site-footer">
+        <a href="#/" className="footer-brand">
           SIFT<span>NEWS</span>
         </a>
-        <div className="footer-rule" />
-        <div className="language-switch" aria-label="Language">
-          {["hu", "en"].map((language) => (
-            <button
-              key={language}
-              onClick={() => setLang(language)}
-              aria-pressed={lang === language}
-            >
-              {language.toUpperCase()}
-            </button>
-          ))}
-        </div>
+        <span className="footer-copy">
+          © {new Date().getFullYear()} {t.copyright}
+        </span>
+        <nav className="footer-links">
+          <a href="#/privacy">{t.privacy}</a>
+          <a href="#/terms">{t.terms}</a>
+          <a href="#top">{t.contact}</a>
+          <a href="#/imprint">{t.imprint}</a>
+        </nav>
       </footer>
 
       {active && (

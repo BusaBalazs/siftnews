@@ -6,8 +6,12 @@ export default function PopularRail({ articles, lang, t, onOpen }) {
   return (
     <aside className="popular-rail">
       <div className="popular-rail-inner">
-        <h2>{t.popularTitle}</h2>
+        <h2>{t.popularTitle}<small>Top {articles.length}</small></h2>
         {articles.map((a) => <PopularCard key={a.id ?? a.url + a.publishedAt} a={a} lang={lang} onOpen={onOpen} />)}
+        {/* <div className="newsletter-box">
+          <strong>{t.newsletterTitle}</strong>
+          <p>{t.newsletterText}</p>
+        </div> */}
       </div>
     </aside>
   );

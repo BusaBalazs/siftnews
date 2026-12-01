@@ -1,0 +1,92 @@
+---
+
+# II. IMPRESSZUM
+# IMPRINT
+
+## Magyar változat
+
+### A weboldal üzemeltetője
+
+- **Név / cégnév:** [üzemeltető teljes neve]
+- **Székhely:** [székhely]
+- **Levelezési cím:** [ha eltér]
+- **E-mail:** [kapcsolattartási e-mail-cím]
+- **Weboldal:** [weboldal címe]
+
+### Vállalkozási adatok
+
+- **Cégjegyzékszám / nyilvántartási szám:** [adat]
+- **Adószám:** [adat]
+- **Nyilvántartó hatóság / bíróság:** [adat]
+- **Képviselő:** [név]
+
+### Tárhely- és infrastruktúra-szolgáltató
+
+- **Szolgáltató neve:** [a tényleges tárhelyszolgáltató jogi neve]
+- **Székhely:** [cím]
+- **Weboldal:** [URL]
+- **Kapcsolat:** [e-mail-cím]
+
+### A Weboldal tartalma
+
+A Shift News digitális hírplatform, amely szerkesztett, összefoglalt és tematikusan rendszerezett hírtartalmakat tesz közzé magyar és angol nyelven.
+
+A Weboldalon megjelenő tartalmak szerkesztéséért és közzétételéért az üzemeltető felel az alkalmazandó jogszabályok keretei között.
+
+A Shift News a tartalmak előállítása és feldolgozása során mesterséges intelligencián (AI) alapuló technológiákat is alkalmaz.
+
+A Weboldalon megjelenő egyes hírszövegek, összefoglalók, fordítások, kategóriabesorolások, leírások és hanganyagok teljes egészében vagy részben mesterséges intelligencia közreműködésével készülhetnek.
+
+A közzétett tartalmak célja a hírek gyorsabb, könnyebben áttekinthető és több nyelven elérhető bemutatása. Az AI által előállított tartalmak nem minden esetben tekinthetők emberi szerkesztő által teljes körűen ellenőrzött vagy jóváhagyott anyagoknak.
+
+### Szerzői jogok
+
+A Weboldalon megjelenő saját szerkesztésű szövegek, grafikai elemek, arculati megoldások és egyéb tartalmak szerzői jogi védelem alatt állhatnak.
+
+A harmadik féltől származó tartalmakra azok jogosultjainak szerzői jogai és felhasználási feltételei vonatkoznak.
+
+---
+
+## English Version
+
+### Website Operator
+
+- **Name / Company name:** [full legal name]
+- **Registered office:** [registered address]
+- **Postal address:** [if different]
+- **Email:** [contact email]
+- **Website:** [website URL]
+
+### Business Information
+
+- **Company registration number:** [number]
+- **Tax number:** [number]
+- **Registering authority:** [authority]
+- **Legal representative:** [name]
+
+### Hosting and Infrastructure Provider
+
+- **Provider name:** [full legal name of the actual hosting provider]
+- **Registered office:** [address]
+- **Website:** [URL]
+- **Contact:** [email address]
+
+### Website Content
+
+Shift News is a digital news platform publishing edited, summarised and categorised news content in Hungarian and English.
+
+The operator is responsible for the publication and editorial management of the content displayed on the Website, within the limits of applicable law.
+
+Shift News uses artificial intelligence (AI)-based technologies in the creation and processing of its content.
+
+Some news texts, summaries, translations, category classifications, descriptions and audio materials published on the Website may be generated entirely or partially with the assistance of artificial intelligence.
+
+The purpose of these technologies is to make news faster to access, easier to understand and available in multiple languages. AI-generated content is not necessarily fully reviewed or approved by a human editor in every case.
+
+### Copyright
+
+Original editorial texts, graphic elements, branding and other materials published on the Website may be protected by copyright.
+
+Third-party content remains subject to the copyright and usage terms of its respective rights holders.
+
+---

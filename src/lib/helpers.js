@@ -90,23 +90,39 @@ export function groupByCategory(articles) {
   return map;
 }
 
-// Keep unknown dates or scores at the end, preserving the original order for ties.
-export function sortArticles(articles, sortBy) {
-  const valueFor = (article) => {
-    if (sortBy === "latest") {
-      if (article.publishedAt == null || article.publishedAt === "") return -Infinity;
-      const time = parsePublishedAt(article.publishedAt).getTime();
-      return Number.isFinite(time) ? time : -Infinity;
-    }
-    return Number.isFinite(article.score) ? article.score : -Infinity;
-  };
-
-  return articles
-    .map((article) => ({ article, value: valueFor(article) }))
-    .sort((a, b) => a.value === b.value ? 0 : a.value > b.value ? -1 : 1)
-    .map(({ article }) => article);
+// Whole days since publication, matching the bucketing used by relativeTime().
+function ageInDays(article) {
+  if (article.publishedAt == null || article.publishedAt === "") return null;
+  const time = parsePublishedAt(article.publishedAt).getTime();
+  if (!Number.isFinite(time)) return null;
+  const mins = Math.max(1, Math.floor((Date.now() - time) / 60000));
+  return Math.floor(mins / 60 / 24);
 }
 
+// Newest-first articles split into groups by age in days (0 = less than a day
+// old). Articles with an unknown date are appended to the oldest group.
+export function groupArticlesByAge(articles) {
+  const dated = [];
+  const undated = [];
+  articles.forEach((article) => {
+    const days = ageInDays(article);
+    if (days === null) undated.push(article);
+    else dated.push({ article, days, time: parsePublishedAt(article.publishedAt).getTime() });
+  });
+  dated.sort((a, b) => b.time - a.time);
+
+  const groups = [];
+  dated.forEach(({ article, days }) => {
+    const last = groups[groups.length - 1];
+    if (last && last.days === days) last.articles.push(article);
+    else groups.push({ days, articles: [article] });
+  });
+  if (undated.length) {
+    if (groups.length === 0) groups.push({ days: 0, articles: [] });
+    groups[groups.length - 1].articles.push(...undated);
+  }
+  return groups;
+}
 // Top N articles by like count. If nothing has any likes yet, falls back
 // to the N most recent articles instead — so the "Popular" rail is never
 // just empty on a fresh site.

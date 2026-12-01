@@ -5,15 +5,14 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        // Playfair Display — headlines and featured stories
-        display: ["'Playfair Display'", "Georgia", "serif"],
-        // DM Sans — navigation, body copy, labels
-        body: ["'DM Sans'", "sans-serif"],
-        mono: ["'DM Sans'", "sans-serif"],
-        // Space Grotesk — SIFTNEWS wordmark and category labels
-        grotesk: ["'Space Grotesk'", "'DM Sans'", "sans-serif"],
+        // Newsreader - headlines and featured stories
+        display: ["'Newsreader'", "Georgia", "serif"],
+        // Inter - navigation, body copy, labels, wordmark
+        body: ["'Inter'", "sans-serif"],
+        mono: ["'Inter'", "sans-serif"],
+        grotesk: ["'Inter'", "sans-serif"],
       },
-      // Palette (see src/index.css): grey #91A3B0, white #F5F5F5, black #2A3439
+      // Palette (see src/index.css): primary #E52E72, secondary #12141D, neutral #F6F7FA
       colors: {
         accent: "var(--accent)",
       },

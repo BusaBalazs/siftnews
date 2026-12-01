@@ -11,7 +11,7 @@ export default function Header({ lang, setLang, theme, setTheme, categories, cat
   }).format(new Date());
 
   return (
-    <header className="site-header page-width">
+    <header className="site-header">
       <div className="utility-bar">
         <time>{date}</time>
         <FxTicker lang={lang} />
@@ -29,7 +29,7 @@ export default function Header({ lang, setLang, theme, setTheme, categories, cat
         </div>
       </div>
       <div className="brand-row">
-        <a href="#top" className="brand" aria-label="SiftNews">SIFT<span>NEWS</span></a>
+        <a href="#/" className="brand" aria-label="SiftNews">SIFT<span>NEWS</span></a>
         <nav className="category-nav" aria-label={t.categories}>
           {["all", ...categories].map((c) => (
             <button key={c} className={category === c ? "is-active" : ""} onClick={() => setCategory(c)} aria-pressed={category === c}>

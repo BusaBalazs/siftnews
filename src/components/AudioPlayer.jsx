@@ -88,8 +88,7 @@ export default function AudioPlayer({ src, lang }) {
       aria-label={t.listen}
       // clicks inside the player must not open the article modal
       onClick={(e) => e.stopPropagation()}
-      className="flex items-center gap-2 rounded-md px-2 py-1.5"
-      style={{ border: "1px solid var(--border)" }}
+      className="audio-player flex items-center gap-2 rounded-lg px-2 py-1.5"
     >
       <audio
         ref={audioRef}
@@ -126,8 +125,8 @@ export default function AudioPlayer({ src, lang }) {
             onClick={togglePlay}
             aria-label={playing ? t.audioPause : t.audioPlay}
             title={playing ? t.audioPause : t.audioPlay}
-            className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-white transition-transform active:scale-90"
-            style={{ background: "var(--button-bg)", color: "var(--button-ink)" }}
+            className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center transition-transform active:scale-90"
+            style={{ background: "var(--primary)", color: "#fff" }}
           >
             {status === "loading" ? (
               <Loader2 size={14} className="animate-spin" />
