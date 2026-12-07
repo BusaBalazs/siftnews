@@ -91,12 +91,31 @@ export function groupByCategory(articles) {
 }
 
 // Whole days since publication, matching the bucketing used by relativeTime().
-function ageInDays(article) {
+function ageInDays(article, now = Date.now()) {
   if (article.publishedAt == null || article.publishedAt === "") return null;
   const time = parsePublishedAt(article.publishedAt).getTime();
   if (!Number.isFinite(time)) return null;
-  const mins = Math.max(1, Math.floor((Date.now() - time) / 60000));
+  const mins = Math.max(1, Math.floor((now - time) / 60000));
   return Math.floor(mins / 60 / 24);
+}
+
+// Show three-day windows, skipping empty windows; undated articles come last.
+export function paginateArticlesByAge(articles, visibleDays, includeUndated, now) {
+  const visible = [];
+  const undated = [];
+  let nextAge = null;
+  for (const article of articles) {
+    const age = ageInDays(article, now);
+    if (age === null) undated.push(article);
+    else if (age < visibleDays) visible.push(article);
+    else if (nextAge === null || age < nextAge) nextAge = age;
+  }
+  return {
+    articles: includeUndated ? [...visible, ...undated] : visible,
+    hasMore: nextAge !== null || (!includeUndated && undated.length > 0),
+    nextDays: nextAge === null ? visibleDays : (Math.floor(nextAge / 3) + 1) * 3,
+    nextIncludesUndated: nextAge === null,
+  };
 }
 
 // Newest-first articles split into groups by age in days (0 = less than a day

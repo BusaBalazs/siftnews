@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Timestamp } from "firebase/firestore";
-import { getPopularArticles, groupArticlesByAge, relativeTime } from "./helpers.js";
+import { getPopularArticles, groupArticlesByAge, paginateArticlesByAge, relativeTime } from "./helpers.js";
 
 test("relative time accepts Firestore timestamps and formatted dates without changing ISO dates", () => {
   const originalNow = Date.now;
@@ -49,4 +49,51 @@ test("feed groups articles by age in days, newest first, without mutating the in
   } finally {
     Date.now = originalNow;
   }
+});
+
+test("three-day windows include boundary dates once and retain older and undated articles", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const day = 24 * 60 * 60 * 1000;
+  const articles = [
+    { id: "recent", publishedAt: new Date(now - 3 * day + 1000).toISOString() },
+    { id: "boundary", publishedAt: Timestamp.fromDate(new Date(now - 3 * day)) },
+    { id: "fiveDays", publishedAt: new Date(now - 5 * day).toISOString() },
+    { id: "sixDays", publishedAt: new Date(now - 6 * day).toISOString() },
+    { id: "gap", publishedAt: new Date(now - 15 * day).toISOString() },
+    { id: "undated", publishedAt: "invalid date" },
+  ];
+  const first = paginateArticlesByAge(articles, 3, false, now);
+  assert.deepEqual(first.articles.map((a) => a.id), ["recent"]);
+  assert.equal(first.hasMore, true);
+
+  const second = paginateArticlesByAge(articles, first.nextDays, first.nextIncludesUndated, now);
+  assert.deepEqual(second.articles.map((a) => a.id), ["recent", "boundary", "fiveDays"]);
+  const third = paginateArticlesByAge(articles, second.nextDays, second.nextIncludesUndated, now);
+  assert.deepEqual(third.articles.map((a) => a.id), ["recent", "boundary", "fiveDays", "sixDays"]);
+  assert.equal(third.nextDays, 18);
+
+  const fourth = paginateArticlesByAge(articles, third.nextDays, third.nextIncludesUndated, now);
+  assert.deepEqual(fourth.articles.map((a) => a.id), ["recent", "boundary", "fiveDays", "sixDays", "gap"]);
+  const last = paginateArticlesByAge(articles, fourth.nextDays, fourth.nextIncludesUndated, now);
+  assert.deepEqual(last.articles.map((a) => a.id), ["recent", "boundary", "fiveDays", "sixDays", "gap", "undated"]);
+  assert.equal(last.hasMore, false);
+  assert.deepEqual(articles.map((a) => a.id), ["recent", "boundary", "fiveDays", "sixDays", "gap", "undated"]);
+});
+
+test("pagination handles no recent articles, no older articles and undated-only feeds", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const older = [{ id: "older", publishedAt: "2026-11-27T12:00:00Z" }];
+  const first = paginateArticlesByAge(older, 3, false, now);
+  assert.deepEqual(first.articles, []);
+  assert.equal(first.hasMore, true);
+  assert.equal(first.nextDays, 12);
+  assert.equal(paginateArticlesByAge(older, first.nextDays, false, now).hasMore, false);
+
+  const undated = [{ id: "unknown", publishedAt: null }];
+  const undatedFirst = paginateArticlesByAge(undated, 3, false, now);
+  assert.equal(undatedFirst.hasMore, true);
+  const undatedLast = paginateArticlesByAge(undated, 3, undatedFirst.nextIncludesUndated, now);
+  assert.deepEqual(undatedLast.articles, undated);
+  assert.equal(undatedLast.hasMore, false);
+  assert.equal(paginateArticlesByAge([], 3, false, now).hasMore, false);
 });

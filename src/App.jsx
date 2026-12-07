@@ -10,8 +10,10 @@ import EmptyState from "./components/EmptyState";
 import LegalPage from "./components/LegalPage";
 import { STRINGS } from "./i18n/strings";
 import { useArticles } from "./hooks/useArticles";
-import { getPopularArticles, groupArticlesByAge } from "./lib/helpers";
+import { getPopularArticles, groupArticlesByAge, paginateArticlesByAge } from "./lib/helpers";
 import { getLikedIds, toggleLike } from "./lib/likes";
+import { stopPlayback } from "./lib/audioManager";
+import { markArticleRead, useReadArticles } from "./lib/readArticles";
 
 // Default theme follows the OS/browser color-scheme preference; the
 // header toggle still lets the user override it for the session.
@@ -32,17 +34,25 @@ export default function App() {
   const [theme, setTheme] = useState(getPreferredTheme);
   const [lang, setLang] = useState("hu");
   const [category, setCategory] = useState("all");
-  const [active, setActive] = useState(null);
+  const [activeId, setActiveId] = useState(() => window.history.state?.siftNewsArticleId ?? null);
   const [scrollPct, setScrollPct] = useState(0);
   const [themeTouched, setThemeTouched] = useState(false);
   const [likedIds, setLikedIds] = useState(() => getLikedIds());
   const [popularOpen, setPopularOpen] = useState(false);
   const [legalPage, setLegalPage] = useState(getLegalPage);
+  const [paginationNow] = useState(() => Date.now());
+  const [articleWindow, setArticleWindow] = useState({ days: 3, includeUndated: false });
 
   useEffect(() => {
     const onHash = () => setLegalPage(getLegalPage());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    const onPopState = (event) => setActiveId(event.state?.siftNewsArticleId ?? null);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   const showHome = () => {
@@ -52,24 +62,53 @@ export default function App() {
   const { articles, categories, loading, error, empty, bumpLikes } =
     useArticles();
   const t = STRINGS[lang];
+  const active = articles.find((article) => article.id === activeId);
+  const readIds = useReadArticles();
+  const pagination = useMemo(
+    () => paginateArticlesByAge(articles, articleWindow.days, articleWindow.includeUndated, paginationNow),
+    [articles, articleWindow, paginationNow],
+  );
 
-  // HERO logic is untouched: always the top-3-by-score, never filtered by category.
+  useEffect(() => {
+    if (active) markArticleRead(active.id);
+  }, [active]);
+
+  const openArticle = (article) => {
+    window.history.pushState(
+      { ...window.history.state, siftNewsArticleId: article.id },
+      "",
+    );
+    setActiveId(article.id);
+  };
+
+  const closeArticle = () => {
+    if (window.history.state?.siftNewsArticleId === activeId) {
+      window.history.back();
+    } else {
+      setActiveId(null);
+    }
+  };
+
+  // The hero always shows the newest three articles, independent of category.
   const hero = useMemo(
-    () => [...articles].sort((a, b) => b.score - a.score).slice(0, 3),
-    [articles],
+    () =>
+      groupArticlesByAge(pagination.articles)
+        .flatMap((group) => group.articles)
+        .slice(0, 3),
+    [pagination.articles],
   );
 
   const feedGroups = useMemo(
     () =>
       groupArticlesByAge(
         category === "all"
-          ? articles
-          : articles.filter((a) => a.category === category),
+          ? pagination.articles
+          : pagination.articles.filter((a) => a.category === category),
       ),
-    [articles, category],
+    [pagination.articles, category],
   );
 
-  const popular = useMemo(() => getPopularArticles(articles, 6), [articles]);
+  const popular = useMemo(() => getPopularArticles(pagination.articles, 6), [pagination.articles]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -128,7 +167,10 @@ export default function App() {
 
       <Header
         lang={lang}
-        setLang={setLang}
+        setLang={(nextLang) => {
+          if (nextLang !== lang) stopPlayback();
+          setLang(nextLang);
+        }}
         theme={theme}
         setTheme={handleSetTheme}
         categories={categories}
@@ -163,8 +205,12 @@ export default function App() {
                   items={hero}
                   lang={lang}
                   t={t}
-                  onOpen={setActive}
+                  onOpen={openArticle}
+                  readIds={readIds}
                 />
+                {feedGroups.length === 0 && (
+                  <EmptyState title={t.noPeriodTitle} subtitle={t.noPeriodSubtitle} />
+                )}
                 {feedGroups.map((group, i) => {
                   const heading =
                     group.days === 0 ? t.trending : t.daysAgo(group.days);
@@ -188,8 +234,9 @@ export default function App() {
                             key={a.id ?? a.url + a.publishedAt}
                             a={a}
                             lang={lang}
-                            onOpen={setActive}
+                            onOpen={openArticle}
                             liked={likedIds.has(a.id)}
+                            read={readIds.has(a.id)}
                             onToggleLike={handleToggleLike}
                           />
                         ))}
@@ -197,13 +244,25 @@ export default function App() {
                     </React.Fragment>
                   );
                 })}
+                {pagination.hasMore && (
+                  <div className="load-more">
+                    <button
+                      onClick={() => setArticleWindow({
+                        days: pagination.nextDays,
+                        includeUndated: pagination.nextIncludesUndated,
+                      })}
+                    >
+                      {t.moreNews}
+                    </button>
+                  </div>
+                )}
               </div>
 
               <PopularRail
                 articles={popular}
                 lang={lang}
                 t={t}
-                onOpen={setActive}
+                onOpen={openArticle}
               />
             </div>
           </>
@@ -229,7 +288,7 @@ export default function App() {
           a={active}
           lang={lang}
           t={t}
-          onClose={() => setActive(null)}
+          onClose={closeArticle}
           liked={likedIds.has(active.id)}
           onToggleLike={handleToggleLike}
         />
@@ -240,7 +299,7 @@ export default function App() {
           articles={popular}
           lang={lang}
           t={t}
-          onOpen={setActive}
+          onOpen={openArticle}
           onClose={() => setPopularOpen(false)}
         />
       )}

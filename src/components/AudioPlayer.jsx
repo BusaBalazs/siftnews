@@ -1,8 +1,25 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Play, Pause, Loader2, Volume2, Volume1, VolumeX, RotateCw } from "lucide-react";
+import {
+  Play,
+  Pause,
+  Loader2,
+  Volume2,
+  Volume1,
+  VolumeX,
+  RotateCw,
+} from "lucide-react";
 import { STRINGS } from "../i18n/strings";
-import { claimPlayback, releasePlayback, setVolume, toggleMute, useAudioSettings } from "../lib/audioManager";
+import {
+  acquireAudio,
+  claimPlayback,
+  releaseAudio,
+  releasePlayback,
+  setVolume,
+  toggleMute,
+  useAudioSettings,
+} from "../lib/audioManager";
 
+//------------------------------------------------------------------------------
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";
   const m = Math.floor(sec / 60);
@@ -10,12 +27,9 @@ function formatTime(sec) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-/**
- * Compact MP3 player that lives inside an article card.
- * The file is NOT downloaded until the visitor presses play (preload="none"),
- * so a page full of cards doesn't pull dozens of MP3s.
- */
-export default function AudioPlayer({ src, lang }) {
+//------------------------------------------------------------------------------
+//------------------------------------------------------------------------------
+export default function AudioPlayer({ src, lang, articleId }) {
   const t = STRINGS[lang];
   const audioRef = useRef(null);
   const { volume, muted } = useAudioSettings();
@@ -24,35 +38,71 @@ export default function AudioPlayer({ src, lang }) {
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
 
-  // keep the <audio> element in sync with the shared volume / mute state
+  //------------------------------------------------------------------------------
   useEffect(() => {
-    const el = audioRef.current;
-    if (!el) return;
-    el.volume = volume;
-    el.muted = muted;
-  }, [volume, muted]);
-
-  // on unmount (e.g. language switch remounts the player) stop and release
-  useEffect(() => {
-    const el = audioRef.current;
-    return () => {
-      if (el) {
-        el.pause();
-        releasePlayback(el);
-      }
+    const el = acquireAudio(src);
+    audioRef.current = el;
+    const updateTime = () => setCurrent(el.currentTime);
+    const updateDuration = () =>
+      setDuration(Number.isFinite(el.duration) ? el.duration : 0);
+    const onPlay = () => setStatus("loading");
+    const onPlaying = () => setStatus("playing");
+    const onWaiting = () => {
+      if (!el.paused) setStatus("loading");
     };
-  }, []);
+    const onPause = () => setStatus((s) => (s === "error" ? s : "paused"));
+    const onError = () => setStatus("error");
+    const events = {
+      loadedmetadata: updateDuration,
+      durationchange: updateDuration,
+      timeupdate: updateTime,
+      seeking: updateTime,
+      play: onPlay,
+      playing: onPlaying,
+      waiting: onWaiting,
+      pause: onPause,
+      ended: onPause,
+      error: onError,
+      playbackerror: onError,
+    };
+    Object.entries(events).forEach(([name, handler]) =>
+      el.addEventListener(name, handler),
+    );
+    updateTime();
+    updateDuration();
+    setStatus(
+      el.error
+        ? "error"
+        : el.paused
+          ? "paused"
+          : el.readyState < 3
+            ? "loading"
+            : "playing",
+    );
+
+    //------------------------------------------------------------------------------
+    return () => {
+      Object.entries(events).forEach(([name, handler]) =>
+        el.removeEventListener(name, handler),
+      );
+      audioRef.current = null;
+      releaseAudio(src, el);
+    };
+  }, [src]);
 
   const play = useCallback(() => {
     const el = audioRef.current;
     if (!el) return;
-    claimPlayback(el);
+    claimPlayback(el, articleId);
     setStatus((s) => (s === "playing" ? s : "loading"));
     el.play().catch((err) => {
       // AbortError = play() was interrupted by a pause()/load(), not a real failure
-      if (err?.name !== "AbortError") setStatus("error");
+      if (err?.name !== "AbortError") {
+        el.dispatchEvent(new Event("playbackerror"));
+        releasePlayback(el);
+      }
     });
-  }, []);
+  }, [articleId]);
 
   const togglePlay = () => {
     const el = audioRef.current;
@@ -77,11 +127,13 @@ export default function AudioPlayer({ src, lang }) {
     setCurrent(value);
   };
 
-  const VolumeIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+  const VolumeIcon =
+    muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
   const shownVolume = muted ? 0 : volume;
   const progressPct = duration ? (current / duration) * 100 : 0;
   const playing = status === "playing";
 
+  //------------------------------------------------------------------------------
   return (
     <div
       role="group"
@@ -90,23 +142,12 @@ export default function AudioPlayer({ src, lang }) {
       onClick={(e) => e.stopPropagation()}
       className="audio-player flex items-center gap-2 rounded-lg px-2 py-1.5"
     >
-      <audio
-        ref={audioRef}
-        src={src}
-        preload="none"
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
-        onDurationChange={(e) => setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)}
-        onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
-        onWaiting={() => setStatus("loading")}
-        onPlaying={() => setStatus("playing")}
-        onPause={() => setStatus((s) => (s === "error" ? s : "paused"))}
-        onEnded={() => setStatus("paused")}
-        onError={() => setStatus("error")}
-      />
-
       {status === "error" ? (
         <>
-          <span className="flex-1 text-[11px]  truncate" style={{ color: "var(--ink-muted)" }}>
+          <span
+            className="flex-1 text-[11px]  truncate"
+            style={{ color: "var(--ink-muted)" }}
+          >
             {t.audioError}
           </span>
           <button
@@ -125,7 +166,7 @@ export default function AudioPlayer({ src, lang }) {
             onClick={togglePlay}
             aria-label={playing ? t.audioPause : t.audioPlay}
             title={playing ? t.audioPause : t.audioPlay}
-            className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center transition-transform active:scale-90"
+            className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center transition-transform active:scale-90${playing ? " audio-playing" : ""}`}
             style={{ background: "var(--primary)", color: "#fff" }}
           >
             {status === "loading" ? (
@@ -150,8 +191,13 @@ export default function AudioPlayer({ src, lang }) {
             style={{ "--fill": `${progressPct}%` }}
           />
 
-          <span className="text-[11px]  tabular-nums shrink-0" style={{ color: "var(--ink-faint)" }}>
-            {duration ? `${formatTime(current)} / ${formatTime(duration)}` : formatTime(current)}
+          <span
+            className="text-[11px]  tabular-nums shrink-0"
+            style={{ color: "var(--ink-faint)" }}
+          >
+            {duration
+              ? `${formatTime(current)} / ${formatTime(duration)}`
+              : formatTime(current)}
           </span>
 
           {/* volume: click = mute / unmute, hover or focus = slider */}
@@ -168,7 +214,10 @@ export default function AudioPlayer({ src, lang }) {
             <div className="absolute bottom-full right-0 pb-2 hidden group-hover:block group-focus-within:block z-10">
               <div
                 className="w-28 rounded-md px-3 py-2.5 shadow-lg"
-                style={{ background: "var(--card)", border: "1px solid var(--border)" }}
+                style={{
+                  background: "var(--card)",
+                  border: "1px solid var(--border)",
+                }}
               >
                 <input
                   type="range"

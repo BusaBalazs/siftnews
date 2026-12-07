@@ -1,8 +1,10 @@
 import React from "react";
 import ArticleCard from "./ArticleCard";
 import { categoryLabel } from "../lib/helpers";
+import { useReadArticles } from "../lib/readArticles";
 
 export default function CategorySection({ category, articles, lang, onOpen, likedIds, onToggleLike }) {
+  const readIds = useReadArticles();
   if (articles.length === 0) return null;
 
   return (
@@ -21,6 +23,7 @@ export default function CategorySection({ category, articles, lang, onOpen, like
             lang={lang}
             onOpen={onOpen}
             liked={likedIds.has(a.id)}
+            read={readIds.has(a.id)}
             onToggleLike={onToggleLike}
           />
         ))}

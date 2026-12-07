@@ -47,6 +47,11 @@ documents straight through.
 date string such as `November 16, 2026 at 10:31:44 PM UTC+1`. The UTC offset
 is used when calculating relative time and ordering recent articles.
 
+The browser still downloads the full collection because publication dates use
+different formats. Initially only the last 72 hours are displayed; "More news"
+reveals older articles in three-day windows, skipping empty windows. Articles
+without a usable date are available after the dated articles.
+
 There is no mock/dummy data — the app always reads from `stories`:
 
 - While the query is in flight, an animated loading state is shown
@@ -83,24 +88,26 @@ Firebase Storage; the download link is stored on the story document:
 }
 ```
 
-- The card plays `audio[currentUiLanguage]`; switching HU/EN stops playback
-  and loads the other file. A card whose audio is missing or not
-  `status: "ready"` simply shows no player.
-- The MP3 is only downloaded when the visitor presses play
-  (`preload="none"`). A plain `<audio>` element is used, so no CORS setup is
-  needed on the Storage bucket.
-- Only one article plays at a time; volume / mute are shared by all cards and
+- The card and article modal play `audio[currentUiLanguage]` using the same
+  playback position. Opening or closing the modal does not interrupt playback.
+  The modal player stays visible at the bottom while the article scrolls.
+  Switching HU/EN stops playback and loads the other file. Missing or non-ready
+  audio has no player.
+- Audio metadata is requested on load (`preload="metadata"`) to show duration
+  before playback. Browsers and servers may transfer more than metadata.
+- Only one article plays at a time; volume / mute are shared by all players and
   remembered in `localStorage` (`src/lib/audioManager.js`).
+- A story is marked as read in this browser when opened or after four seconds
+  of actual listening. Seeking and paused or buffering time do not count.
 
 ## Layout
 
 - **Header** combines the MNB ticker, language and theme controls with the
   SiftNews wordmark and data-driven category navigation. The navigation scrolls
   horizontally on mobile.
-- **Hero** remains a top-3-by-score carousel and is never category-filtered.
-  The feed can be sorted globally by score (the default) or newest publication
-  date. Selecting a category narrows the feed; "All" shows every category.
-  Articles with an unavailable sort value appear last.
+- **Hero** shows the newest three currently displayed articles and is never
+  category-filtered. The feed is newest-first and grouped by age. Selecting a
+  category narrows the feed; "All" shows every category.
 - Article photos are not displayed. The desktop hero uses an SN lettermark, with
   Playfair Display headlines and DM Sans navigation and body text.
 - **Popular rail**: a sticky right-hand sidebar (desktop, ≥`lg`) with the
@@ -153,11 +160,6 @@ src/
 - **Theme default**: on first load the app follows the OS/browser
   `prefers-color-scheme`. The header toggle overrides it for the rest of
   the session; while untouched, it keeps following live OS changes.
-- **"Listen to Article"** is currently disabled — commented out (not
-  deleted) in `src/components/ArticleModal.jsx`, since it was only ever a
-  visual simulation with no real audio behind it. Re-enable by uncommenting
-  the block once a TTS source (Web Speech API, ElevenLabs, OpenAI TTS,
-  etc.) is wired in.
 - **Category links are not hardcoded** — the navigation and article
   labels are built from the unique `category` values actually present in
   the loaded articles (`deriveCategories()` in
