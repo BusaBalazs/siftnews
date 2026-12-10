@@ -588,6 +588,18 @@ select:focus-visible {
   background: var(--primary);
   color: #fff;
 }
+.feed-tabs-side button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+}
+.feed-tab-caption {
+  display: none;
+}
 .feed-tab-pulse-0 {
   animation: feed-tab-pulse-0 0.45s ease-out;
 }
@@ -672,15 +684,6 @@ select:focus-visible {
     visibility: visible;
     pointer-events: auto;
     transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear;
-  }
-  .feed-tabs-side button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    background: var(--card);
-    box-shadow: var(--card-shadow);
   }
   .feed-tabs-side button.is-active {
     background: var(--primary);
@@ -1087,6 +1090,45 @@ select:focus-visible {
   }
 }
 @media (max-width: 700px) {
+  .feed-tabs-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .feed-tabs-inline {
+    display: none;
+  }
+  .feed-tabs-side {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: space-evenly;
+    margin-bottom: 18px;
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .feed-tab-caption {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 50%;
+    display: block;
+    transform: translateX(-50%);
+    color: var(--ink-muted);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .feed-tabs-side button.is-active .feed-tab-caption {
+    color: var(--primary);
+  }
+  .popular-mobile-button {
+    display: none;
+  }
   .mobile-scroll-top {
     position: fixed;
     z-index: 45;

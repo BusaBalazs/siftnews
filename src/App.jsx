@@ -43,6 +43,7 @@ export default function App() {
   const [paginationNow] = useState(() => Date.now());
   const [articleWindow, setArticleWindow] = useState({ days: 3, includeUndated: false });
   const [heroPassed, setHeroPassed] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 700);
   const [showMobileScrollTop, setShowMobileScrollTop] = useState(false);
   const [headerDocked, setHeaderDocked] = useState(false);
   const [headerEntering, setHeaderEntering] = useState(false);
@@ -179,6 +180,7 @@ export default function App() {
       (window.scrollY / (doc.scrollHeight - doc.clientHeight || 1)) * 100;
     setScrollPct(Math.min(100, Math.max(0, pct)));
     const heroExited = !!heroRef.current && heroRef.current.getBoundingClientRect().bottom <= 0;
+    setIsMobile(window.innerWidth <= 700);
     setHeroPassed(window.innerWidth >= 1024 && heroExited);
     setShowMobileScrollTop(window.innerWidth <= 700 && heroExited);
   }, []);
@@ -224,44 +226,48 @@ export default function App() {
     to?.querySelector(`[data-feed-tab="${tab}"]`)?.focus({ preventScroll: true });
   }, [heroPassed]);
 
-  const renderFeedTabs = (side = false) => (
-    <div
-      ref={side ? sideTabsRef : inlineTabsRef}
-      className={side ? `feed-tabs feed-tabs-side${heroPassed ? " is-shown" : ""}` : `feed-tabs feed-tabs-inline${heroPassed ? " is-hidden" : ""}`}
-      role="group"
-      aria-label={t.feedFilters}
-      aria-hidden={side ? !heroPassed : heroPassed}
-    >
-      {[
-        ["unread", t.trending, Newspaper],
-        ["read", t.readTab, BookOpenCheck],
-        ["all", t.allNews, LayoutGrid],
-      ].map(([tab, label, Icon]) => (
-        <button
-          key={tab}
-          data-feed-tab={tab}
-          className={[
-            feedTab === tab ? "is-active" : "",
-            tab === "read" && readAnimation.sequence
-              ? `feed-tab-pulse-${readAnimation.sequence % 2}`
-              : "",
-          ].filter(Boolean).join(" ")}
-          aria-label={label}
-          aria-pressed={feedTab === tab}
-          tabIndex={(side ? !heroPassed : heroPassed) ? -1 : undefined}
-          title={side ? label : undefined}
-          onClick={() => changeFeedTab(tab)}
-        >
-          {side ? <Icon size={20} aria-hidden="true" /> : label}
-          {tab === "read" && readAnimation.sequence > 0 && (
-            <span key={readAnimation.sequence} className="feed-tab-increment" aria-hidden="true">
-              +{readAnimation.count}
-            </span>
-          )}
-        </button>
-      ))}
-    </div>
-  );
+  const renderFeedTabs = (side = false) => {
+    const hidden = side ? !heroPassed && !isMobile : heroPassed || isMobile;
+    return (
+      <div
+        ref={side ? sideTabsRef : inlineTabsRef}
+        className={side ? `feed-tabs feed-tabs-side${heroPassed ? " is-shown" : ""}` : `feed-tabs feed-tabs-inline${heroPassed ? " is-hidden" : ""}`}
+        role="group"
+        aria-label={t.feedFilters}
+        aria-hidden={hidden}
+      >
+        {[
+          ["unread", t.trending, Newspaper],
+          ["read", t.readTab, BookOpenCheck],
+          ["all", t.allNews, LayoutGrid],
+        ].map(([tab, label, Icon]) => (
+          <button
+            key={tab}
+            data-feed-tab={tab}
+            className={[
+              feedTab === tab ? "is-active" : "",
+              tab === "read" && readAnimation.sequence
+                ? `feed-tab-pulse-${readAnimation.sequence % 2}`
+                : "",
+            ].filter(Boolean).join(" ")}
+            aria-label={label}
+            aria-pressed={feedTab === tab}
+            tabIndex={hidden ? -1 : undefined}
+            title={side ? label : undefined}
+            onClick={() => changeFeedTab(tab)}
+          >
+            {side ? <Icon size={20} aria-hidden="true" /> : label}
+            {side && <span className="feed-tab-caption" aria-hidden="true">{label}</span>}
+            {tab === "read" && readAnimation.sequence > 0 && (
+              <span key={readAnimation.sequence} className="feed-tab-increment" aria-hidden="true">
+                +{readAnimation.count}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div id="top" className="site-shell">
