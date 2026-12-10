@@ -1,7 +1,65 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Timestamp } from "firebase/firestore";
-import { getPopularArticles, groupArticlesByAge, paginateArticlesByAge, relativeTime } from "./helpers.js";
+import { feedTabForCategory, filterFeedArticles, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge, relativeTime } from "./helpers.js";
+
+test("feed filters combine category and reading status without changing article order", () => {
+  const articles = [
+    { id: "one", category: "Politics" },
+    { id: "two", category: "Science" },
+    { id: "three", category: "Politics" },
+  ];
+  const readIds = new Set(["one"]);
+  const ids = (category, tab) => filterFeedArticles(articles, category, tab, readIds).map((article) => article.id);
+  assert.deepEqual(ids("all", "unread"), ["two", "three"]);
+  assert.deepEqual(ids("all", "read"), ["one"]);
+  assert.deepEqual(ids("all", "all"), ["one", "two", "three"]);
+  assert.deepEqual(ids("Politics", "unread"), ["three"]);
+  assert.deepEqual(ids("Science", "read"), []);
+  readIds.add("three");
+  assert.deepEqual(ids("Politics", "unread"), []);
+  assert.deepEqual(ids("Politics", "read"), ["one", "three"]);
+});
+
+test("category selection falls back to all news only when the selected tab has no matching articles", () => {
+  const articles = [
+    { id: "read", category: "Politics", publishedAt: "2020-01-01" },
+    { id: "unread", category: "Science" },
+  ];
+  const readIds = new Set(["read"]);
+  assert.equal(feedTabForCategory(articles, "Politics", "read", readIds), "read");
+  assert.equal(feedTabForCategory(articles, "Politics", "unread", readIds), "all");
+  assert.equal(feedTabForCategory(articles, "Science", "read", readIds), "all");
+  assert.equal(feedTabForCategory(articles, "Science", "all", readIds), "all");
+  assert.equal(feedTabForCategory(articles, "all", "read", new Set()), "read");
+});
+
+test("feed pagination finds older matches without unrelated articles creating extra pages", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const articles = [
+    { id: "read-recent", category: "Politics", publishedAt: "2026-12-07T10:00:00Z" },
+    { id: "unread-old", category: "Politics", publishedAt: "2026-11-27T12:00:00Z" },
+    { id: "unread-other", category: "Science", publishedAt: "2026-11-01T12:00:00Z" },
+  ];
+  const filtered = filterFeedArticles(articles, "Politics", "unread", new Set(["read-recent"]));
+  const first = paginateArticlesByAge(filtered, 3, false, now);
+  assert.deepEqual(first.articles, []);
+  assert.equal(first.nextDays, 12);
+  const next = paginateArticlesByAge(filtered, first.nextDays, first.nextIncludesUndated, now);
+  assert.deepEqual(next.articles.map((article) => article.id), ["unread-old"]);
+  assert.equal(next.hasMore, false);
+
+  const withUndated = paginateArticlesByAge([
+    ...filtered,
+    { id: "undated", category: "Politics", publishedAt: null },
+  ], 3, true, now);
+  assert.equal(withUndated.nextIncludesUndated, true);
+  assert.deepEqual(
+    paginateArticlesByAge([...filtered, { id: "undated", publishedAt: null }], withUndated.nextDays, withUndated.nextIncludesUndated, now)
+      .articles.map((article) => article.id),
+    ["unread-old", "undated"],
+  );
+});
 
 test("relative time accepts Firestore timestamps and formatted dates without changing ISO dates", () => {
   const originalNow = Date.now;
@@ -26,7 +84,40 @@ test("recent articles sort correctly across supported date formats", () => {
     { id: "newest", publishedAt: Timestamp.fromDate(new Date("2026-11-16T22:00:00Z")) },
     { id: "middle", publishedAt: "November 16, 2026 at 10:31:44\u202fPM UTC+1" },
   ];
-  assert.deepEqual(getPopularArticles(articles).map((article) => article.id), ["newest", "middle", "older"]);
+  assert.deepEqual(groupArticlesByAge(articles).flatMap((group) => group.articles.map((article) => article.id)), ["newest", "middle", "older"]);
+});
+
+test("featured articles are ranked by score, not likes, without changing the feed order", () => {
+  const articles = [
+    { id: "low", score: 20, likes: 100 },
+    { id: "high", score: 90, likes: 0 },
+    { id: "middle", score: 60 },
+  ];
+  assert.deepEqual(getFeaturedArticles(articles, 2).map((article) => article.id), ["high", "middle"]);
+  assert.deepEqual(articles.map((article) => article.id), ["low", "high", "middle"]);
+  assert.deepEqual(getFeaturedArticles([]), []);
+});
+
+test("featured articles prefer newer publication dates when scores match", () => {
+  const articles = [
+    { id: "undated", score: 80, publishedAt: null },
+    { id: "old", score: 80, publishedAt: "2026-11-16T20:00:00Z" },
+    { id: "invalid", score: 80, publishedAt: "invalid" },
+    { id: "formatted", score: 80, publishedAt: "November 16, 2026 at 10:31:44 PM UTC+1" },
+    { id: "newest", score: 80, publishedAt: Timestamp.fromDate(new Date("2026-11-16T22:00:00Z")) },
+    { id: "same-time", score: 80, publishedAt: "2026-11-16T22:00:00Z" },
+    { id: "highest-score", score: 90, publishedAt: "2020-01-01T00:00:00Z" },
+    { id: "lowest-score", score: 70, publishedAt: "2026-12-01T00:00:00Z" },
+  ];
+  assert.deepEqual(
+    getFeaturedArticles(articles).map((article) => article.id),
+    ["highest-score", "newest", "same-time", "formatted", "old", "undated"],
+  );
+  assert.deepEqual(
+    getFeaturedArticles(articles, 8).map((article) => article.id),
+    ["highest-score", "newest", "same-time", "formatted", "old", "undated", "invalid", "lowest-score"],
+  );
+  assert.equal(articles[0].id, "undated");
 });
 
 test("feed groups articles by age in days, newest first, without mutating the input", () => {

@@ -9,7 +9,6 @@ import {
   Instagram,
   Music2,
 } from "lucide-react";
-import LikeButton from "./LikeButton";
 import AudioPlayer from "./AudioPlayer";
 import { relativeTime, categoryLabel, getAudioUrl } from "../lib/helpers";
 
@@ -23,8 +22,6 @@ export default function ArticleModal({
   lang,
   t,
   onClose,
-  liked,
-  onToggleLike,
 }) {
   const publishedTime = relativeTime(a.publishedAt, lang);
   const audioUrl = getAudioUrl(a, lang);
@@ -132,14 +129,6 @@ export default function ArticleModal({
                   {publishedTime}
                 </span>
               )}
-              <span className="ml-auto">
-                <LikeButton
-                  liked={liked}
-                  count={a.likes ?? 0}
-                  onToggle={() => onToggleLike(a)}
-                  size={16}
-                />
-              </span>
             </div>
 
             <h1

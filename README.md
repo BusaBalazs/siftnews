@@ -8,7 +8,7 @@ collection.
 
 - React 18 + Vite 5
 - Tailwind CSS 3 (via `dark:` class strategy)
-- Firebase / Firestore (`firebase` SDK) — articles + like counts
+- Firebase / Firestore (`firebase` SDK) — articles
 - lucide-react icons
 - Frankfurter API (`mnb` provider: official MNB mid-rates) for the header FX ticker
 
@@ -38,9 +38,8 @@ descending. Configure your project via env vars in `.env.local` (see
 
 Each document in `stories` should match the schema already consumed by the
 UI (`hu`, `en`, `social`, `tags`, `score`, `category`, `subCategory`,
-`siteName`, `author`, `publishedAt`, `image`, `url`), plus an optional
-numeric `likes` field (used by the like button / popular rail — treated as
-`0` if missing). No reshaping needed — `src/hooks/useArticles.js` maps
+`siteName`, `author`, `publishedAt`, `image`, `url`). No reshaping needed —
+`src/hooks/useArticles.js` maps
 documents straight through.
 
 `publishedAt` may be an ISO date string, a Firestore timestamp, or an English
@@ -62,19 +61,17 @@ There is no mock/dummy data — the app always reads from `stories`:
   later — check the browser console for the underlying error when this
   happens.
 
-Firestore security rules need to allow authenticated-or-public updates to
-the `likes` field for the like button to work — e.g. for a simple public
-demo:
+The frontend does not sign in and only needs permission to read the `stories`
+collection; it does not write to Firestore. For a public site, for example:
 
 ```
 match /stories/{storyId} {
   allow read: if true;
-  allow update: if request.resource.data.diff(resource.data).affectedKeys()
-                  .hasOnly(['likes']);
 }
 ```
 
-Adjust to your actual auth/security needs before going to production.
+Adjust the full ruleset to your project's other clients and security needs.
+Audio URLs may also require separate Firebase Storage access.
 
 ### Article audio (MP3 read-aloud)
 
@@ -99,42 +96,44 @@ Firebase Storage; the download link is stored on the story document:
   remembered in `localStorage` (`src/lib/audioManager.js`).
 - A story is marked as read in this browser when opened or after four seconds
   of actual listening. Seeking and paused or buffering time do not count.
+  When listening from the feed without opening the story, its read marker
+  appears immediately; it moves between feed filters on the next tab change
+  or page load.
 
 ## Layout
 
 - **Header** combines the MNB ticker, language and theme controls with the
   SiftNews wordmark and data-driven category navigation. The navigation scrolls
-  horizontally on mobile.
+  horizontally on mobile. On desktop, the header slides into a fixed position
+  after scrolling past the hero; the feed filters move to a fixed icon rail on
+  the left.
 - **Hero** shows the newest three currently displayed articles and is never
   category-filtered. The feed is newest-first and grouped by age. Selecting a
-  category narrows the feed; "All" shows every category.
+  category narrows the feed; "All" shows every category. The feed defaults to
+  unread stories, with separate read and all-news filters. Selecting a category
+  with no stories in the current read/unread filter switches to all news;
+  older matching stories remain accessible through "More news".
 - Article photos are not displayed. The desktop hero uses an SN lettermark, with
   Playfair Display headlines and DM Sans navigation and body text.
-- **Popular rail**: a sticky right-hand sidebar (desktop, ≥`lg`) with the
-  top 6 most-liked articles as compact cards. If nothing has any likes
-  yet, it falls back to the 6 most recent articles instead. On smaller
-  screens the rail is replaced by a "Popular" button above the feed that
+- **Featured rail**: a sticky right-hand sidebar (desktop, ≥`lg`) with the
+  6 highest-scored currently displayed articles as compact cards; ties are
+  resolved by publication date, newest first. On smaller
+  screens the rail is replaced by a "Featured" button above the feed that
   opens the same list in a bottom-sheet modal.
-- **Likes**: each card and the article detail view have a heart/like
-  button. "Liked by me" is tracked per-browser in `localStorage`
-  (`src/lib/likes.js`) so the heart stays filled on refresh; the actual
-  shared count lives in Firestore (`likes` field, updated via
-  `increment(±1)`) and updates optimistically in the UI right away.
 
 ## Project structure
 
 ```
 src/
   main.jsx                entry point
-  App.jsx                  page composition, theme/lang/category state, likes
+  App.jsx                  page composition, theme/lang/category state
   index.css                Tailwind + CSS custom-property design tokens
   i18n/strings.js          HU/EN UI copy dictionary + category label lookup
   lib/
     firebase.js             Firebase app + Firestore client init
     audioManager.js          one-at-a-time playback + shared volume/mute
-    likes.js                 localStorage "liked by me" set + Firestore like counter
     helpers.js               relativeTime / scoreColor / categoryLabel /
-                              deriveCategories / sortArticles / getPopularArticles
+                              deriveCategories / getFeaturedArticles
   hooks/useArticles.js       live query against the `stories` collection
   components/
     Header.jsx               FX utility bar, brand and category navigation
@@ -143,9 +142,9 @@ src/
     HeroCarousel.jsx          top-3-by-score auto-sliding hero
     CategoryIcon.jsx          SVG icons for known categories and a fallback
     CategorySection.jsx       legacy grouped feed component (not used by the sorted feed)
-    ArticleCard.jsx            feed grid card, with like button
-    ArticleModal.jsx           full article detail view, with like button
-    PopularRail.jsx            desktop sticky sidebar, top-6 popular/recent
+    ArticleCard.jsx            feed grid card
+    ArticleModal.jsx           full article detail view
+    PopularRail.jsx            desktop sticky sidebar, top-6 by score
     PopularModal.jsx            mobile bottom-sheet version of the same list
     PopularCard.jsx             compact card shared by the rail and the modal
     LikeButton.jsx              heart toggle button
@@ -208,7 +207,7 @@ Editorial look (light + dark), following the design mock-ups.
   category values fall back to the Other icon.
 - **Layout**: desktop = header (date, FX rates, language, theme / wordmark +
   category navigation), hero card with SN monogram, 3-column article grid with
-  hairline rules and the popular sidebar. Mobile = text category tabs, compact
-  hero card, single-column list, "Népszerű" opens the popular sheet.
+  hairline rules and the featured sidebar. Mobile = text category tabs, compact
+  hero card, single-column list, "Kiemelt" opens the featured sheet.
 - The relevance score dial is monochrome (breakout stories >= 85 use the strong
-  ink colour); the like button fills with the ink colour when liked.
+  ink colour).

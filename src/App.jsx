@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState, useEffect } from "react";
+import React, { useCallback, useMemo, useState, useEffect, useRef } from "react";
+import { ArrowUp, BookOpenCheck, LayoutGrid, Newspaper } from "lucide-react";
 import Header from "./components/Header";
 import HeroCarousel from "./components/HeroCarousel";
 import ArticleCard from "./components/ArticleCard";
@@ -10,8 +11,7 @@ import EmptyState from "./components/EmptyState";
 import LegalPage from "./components/LegalPage";
 import { STRINGS } from "./i18n/strings";
 import { useArticles } from "./hooks/useArticles";
-import { getPopularArticles, groupArticlesByAge, paginateArticlesByAge } from "./lib/helpers";
-import { getLikedIds, toggleLike } from "./lib/likes";
+import { feedTabForCategory, filterFeedArticles, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge } from "./lib/helpers";
 import { stopPlayback } from "./lib/audioManager";
 import { markArticleRead, useReadArticles } from "./lib/readArticles";
 
@@ -34,14 +34,24 @@ export default function App() {
   const [theme, setTheme] = useState(getPreferredTheme);
   const [lang, setLang] = useState("hu");
   const [category, setCategory] = useState("all");
+  const [feedTab, setFeedTab] = useState("unread");
   const [activeId, setActiveId] = useState(() => window.history.state?.siftNewsArticleId ?? null);
   const [scrollPct, setScrollPct] = useState(0);
   const [themeTouched, setThemeTouched] = useState(false);
-  const [likedIds, setLikedIds] = useState(() => getLikedIds());
   const [popularOpen, setPopularOpen] = useState(false);
   const [legalPage, setLegalPage] = useState(getLegalPage);
   const [paginationNow] = useState(() => Date.now());
   const [articleWindow, setArticleWindow] = useState({ days: 3, includeUndated: false });
+  const [heroPassed, setHeroPassed] = useState(false);
+  const [showMobileScrollTop, setShowMobileScrollTop] = useState(false);
+  const [headerDocked, setHeaderDocked] = useState(false);
+  const [headerEntering, setHeaderEntering] = useState(false);
+  const [headerShown, setHeaderShown] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const heroRef = useRef(null);
+  const headerRef = useRef(null);
+  const inlineTabsRef = useRef(null);
+  const sideTabsRef = useRef(null);
 
   useEffect(() => {
     const onHash = () => setLegalPage(getLegalPage());
@@ -59,19 +69,50 @@ export default function App() {
     if (window.location.hash) window.location.hash = "#/";
   };
 
-  const { articles, categories, loading, error, empty, bumpLikes } =
+  const { articles, categories, loading, error, empty } =
     useArticles();
   const t = STRINGS[lang];
   const active = articles.find((article) => article.id === activeId);
   const readIds = useReadArticles();
+  const [feedReadIds, setFeedReadIds] = useState(readIds);
+  const previousFeedReadIds = useRef(feedReadIds);
+  const pendingReadAnimationCount = useRef(0);
+  const [readAnimation, setReadAnimation] = useState({ sequence: 0, count: 0 });
   const pagination = useMemo(
     () => paginateArticlesByAge(articles, articleWindow.days, articleWindow.includeUndated, paginationNow),
     [articles, articleWindow, paginationNow],
   );
 
   useEffect(() => {
-    if (active) markArticleRead(active.id);
+    if (!active) return;
+    markArticleRead(active.id);
+    setFeedReadIds((ids) => ids.has(active.id) ? ids : new Set(ids).add(active.id));
   }, [active]);
+
+  useEffect(() => {
+    let added = 0;
+    for (const id of feedReadIds) {
+      if (!previousFeedReadIds.current.has(id)) added += 1;
+    }
+    previousFeedReadIds.current = feedReadIds;
+    if (added) pendingReadAnimationCount.current += added;
+  }, [feedReadIds]);
+
+  useEffect(() => {
+    if (active || pendingReadAnimationCount.current === 0) return undefined;
+    const timer = setTimeout(() => {
+      const count = pendingReadAnimationCount.current;
+      pendingReadAnimationCount.current = 0;
+      setReadAnimation((animation) => ({ sequence: animation.sequence + 1, count }));
+    }, 1);
+    return () => clearTimeout(timer);
+  }, [active, feedReadIds]);
+
+  const changeFeedTab = (nextTab) => {
+    if (nextTab === feedTab) return;
+    setFeedReadIds(readIds);
+    setFeedTab(nextTab);
+  };
 
   const openArticle = (article) => {
     window.history.pushState(
@@ -98,17 +139,18 @@ export default function App() {
     [pagination.articles],
   );
 
-  const feedGroups = useMemo(
-    () =>
-      groupArticlesByAge(
-        category === "all"
-          ? pagination.articles
-          : pagination.articles.filter((a) => a.category === category),
-      ),
-    [pagination.articles, category],
+  const feedPagination = useMemo(
+    () => paginateArticlesByAge(
+      filterFeedArticles(articles, category, feedTab, feedReadIds),
+      articleWindow.days,
+      articleWindow.includeUndated,
+      paginationNow,
+    ),
+    [articles, category, feedTab, feedReadIds, articleWindow, paginationNow],
   );
+  const feedGroups = useMemo(() => groupArticlesByAge(feedPagination.articles), [feedPagination.articles]);
 
-  const popular = useMemo(() => getPopularArticles(pagination.articles, 6), [pagination.articles]);
+  const popular = useMemo(() => getFeaturedArticles(pagination.articles, 6), [pagination.articles]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -136,18 +178,90 @@ export default function App() {
     const pct =
       (window.scrollY / (doc.scrollHeight - doc.clientHeight || 1)) * 100;
     setScrollPct(Math.min(100, Math.max(0, pct)));
+    const heroExited = !!heroRef.current && heroRef.current.getBoundingClientRect().bottom <= 0;
+    setHeroPassed(window.innerWidth >= 1024 && heroExited);
+    setShowMobileScrollTop(window.innerWidth <= 700 && heroExited);
   }, []);
 
   useEffect(() => {
+    onScroll();
     window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [onScroll]);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [onScroll, legalPage, loading, error, empty, hero.length]);
 
-  const handleToggleLike = (article) => {
-    const nowLiked = toggleLike(article.id);
-    setLikedIds(getLikedIds());
-    bumpLikes(article.id, nowLiked ? 1 : -1);
-  };
+  useEffect(() => {
+    if (heroPassed) {
+      setHeaderHeight(headerRef.current?.offsetHeight ?? 0);
+      setHeaderDocked(true);
+      setHeaderEntering(true);
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          setHeaderEntering(false);
+          setHeaderShown(true);
+        });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    setHeaderEntering(false);
+    setHeaderShown(false);
+    const timer = setTimeout(() => setHeaderDocked(false), 350);
+    return () => clearTimeout(timer);
+  }, [heroPassed]);
+
+  useEffect(() => {
+    if (headerRef.current) headerRef.current.inert = headerDocked && !headerShown;
+  }, [headerDocked, headerShown]);
+
+  useEffect(() => {
+    const from = heroPassed ? inlineTabsRef.current : sideTabsRef.current;
+    const to = heroPassed ? sideTabsRef.current : inlineTabsRef.current;
+    if (!from?.contains(document.activeElement)) return;
+    const tab = document.activeElement.dataset.feedTab;
+    to?.querySelector(`[data-feed-tab="${tab}"]`)?.focus({ preventScroll: true });
+  }, [heroPassed]);
+
+  const renderFeedTabs = (side = false) => (
+    <div
+      ref={side ? sideTabsRef : inlineTabsRef}
+      className={side ? `feed-tabs feed-tabs-side${heroPassed ? " is-shown" : ""}` : `feed-tabs feed-tabs-inline${heroPassed ? " is-hidden" : ""}`}
+      role="group"
+      aria-label={t.feedFilters}
+      aria-hidden={side ? !heroPassed : heroPassed}
+    >
+      {[
+        ["unread", t.trending, Newspaper],
+        ["read", t.readTab, BookOpenCheck],
+        ["all", t.allNews, LayoutGrid],
+      ].map(([tab, label, Icon]) => (
+        <button
+          key={tab}
+          data-feed-tab={tab}
+          className={[
+            feedTab === tab ? "is-active" : "",
+            tab === "read" && readAnimation.sequence
+              ? `feed-tab-pulse-${readAnimation.sequence % 2}`
+              : "",
+          ].filter(Boolean).join(" ")}
+          aria-label={label}
+          aria-pressed={feedTab === tab}
+          tabIndex={(side ? !heroPassed : heroPassed) ? -1 : undefined}
+          title={side ? label : undefined}
+          onClick={() => changeFeedTab(tab)}
+        >
+          {side ? <Icon size={20} aria-hidden="true" /> : label}
+          {tab === "read" && readAnimation.sequence > 0 && (
+            <span key={readAnimation.sequence} className="feed-tab-increment" aria-hidden="true">
+              +{readAnimation.count}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <div id="top" className="site-shell">
@@ -165,21 +279,41 @@ export default function App() {
         />
       </div>
 
-      <Header
-        lang={lang}
-        setLang={(nextLang) => {
-          if (nextLang !== lang) stopPlayback();
-          setLang(nextLang);
-        }}
-        theme={theme}
-        setTheme={handleSetTheme}
-        categories={categories}
-        category={category}
-        setCategory={(c) => {
-          setCategory(c);
-          showHome();
-        }}
-      />
+      {showMobileScrollTop && (
+        <button
+          className="mobile-scroll-top"
+          type="button"
+          aria-label={t.scrollToTop}
+          title={t.scrollToTop}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          <ArrowUp size={20} aria-hidden="true" />
+        </button>
+      )}
+
+      <div style={headerDocked ? { height: headerHeight } : undefined}>
+        <Header
+          headerRef={headerRef}
+          docked={headerDocked}
+          entering={headerEntering}
+          shown={headerShown}
+          lang={lang}
+          setLang={(nextLang) => {
+            if (nextLang !== lang) stopPlayback();
+            setLang(nextLang);
+          }}
+          theme={theme}
+          setTheme={handleSetTheme}
+          categories={categories}
+          category={category}
+          setCategory={(c) => {
+            setCategory(c);
+            const nextTab = feedTabForCategory(articles, c, feedTab, feedReadIds);
+            changeFeedTab(nextTab);
+            showHome();
+          }}
+        />
+      </div>
 
       <main className="page-width main-content">
         {legalPage && <LegalPage page={legalPage} lang={lang} t={t} />}
@@ -201,61 +335,70 @@ export default function App() {
           <>
             <div className="news-layout">
               <div className="news-main">
-                <HeroCarousel
-                  items={hero}
-                  lang={lang}
-                  t={t}
-                  onOpen={openArticle}
-                  readIds={readIds}
-                />
-                {feedGroups.length === 0 && (
-                  <EmptyState title={t.noPeriodTitle} subtitle={t.noPeriodSubtitle} />
-                )}
-                {feedGroups.map((group, i) => {
-                  const heading =
-                    group.days === 0 ? t.trending : t.daysAgo(group.days);
-                  return (
-                    <React.Fragment key={group.days}>
-                      <div className="feed-heading section-heading">
-                        <h2>{heading}</h2>
-                        <div />
-                        {i === 0 && (
-                          <button
-                            className="popular-mobile-button"
-                            onClick={() => setPopularOpen(true)}
-                          >
-                            {t.popularButton} →
-                          </button>
-                        )}
-                      </div>
-                      <section className="article-grid" aria-label={heading}>
-                        {group.articles.map((a) => (
-                          <ArticleCard
-                            key={a.id ?? a.url + a.publishedAt}
-                            a={a}
-                            lang={lang}
-                            onOpen={openArticle}
-                            liked={likedIds.has(a.id)}
-                            read={readIds.has(a.id)}
-                            onToggleLike={handleToggleLike}
-                          />
-                        ))}
-                      </section>
-                    </React.Fragment>
-                  );
-                })}
-                {pagination.hasMore && (
-                  <div className="load-more">
-                    <button
-                      onClick={() => setArticleWindow({
-                        days: pagination.nextDays,
-                        includeUndated: pagination.nextIncludesUndated,
-                      })}
-                    >
-                      {t.moreNews}
-                    </button>
+                {hero.length > 0 && (
+                  <div ref={heroRef}>
+                    <HeroCarousel
+                      items={hero}
+                      lang={lang}
+                      t={t}
+                      onOpen={openArticle}
+                      readIds={readIds}
+                    />
                   </div>
                 )}
+                <div className="feed-heading feed-tabs-heading">
+                  {renderFeedTabs()}
+                  {renderFeedTabs(true)}
+                  <button
+                    className="popular-mobile-button"
+                    onClick={() => setPopularOpen(true)}
+                  >
+                    {t.popularButton} →
+                  </button>
+                </div>
+                <div className="feed-content">
+                  {feedGroups.length === 0 && (
+                    <EmptyState title={t.noPeriodTitle} subtitle={t.noPeriodSubtitle} />
+                  )}
+                  {feedGroups.map((group) => {
+                    const heading = group.days === 0
+                      ? { unread: t.trending, read: t.readTab, all: t.allNews }[feedTab]
+                      : t.daysAgo(group.days);
+                    return (
+                      <React.Fragment key={group.days}>
+                        {group.days !== 0 && (
+                          <div className="feed-heading section-heading">
+                            <h2>{heading}</h2>
+                            <div />
+                          </div>
+                        )}
+                        <section className="article-grid" aria-label={heading}>
+                          {group.articles.map((a) => (
+                            <ArticleCard
+                              key={a.id ?? a.url + a.publishedAt}
+                              a={a}
+                              lang={lang}
+                              onOpen={openArticle}
+                              read={readIds.has(a.id)}
+                            />
+                          ))}
+                        </section>
+                      </React.Fragment>
+                    );
+                  })}
+                  {feedPagination.hasMore && (
+                    <div className="load-more">
+                      <button
+                        onClick={() => setArticleWindow({
+                          days: feedPagination.nextDays,
+                          includeUndated: feedPagination.nextIncludesUndated,
+                        })}
+                      >
+                        {t.moreNews}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <PopularRail
@@ -289,8 +432,6 @@ export default function App() {
           lang={lang}
           t={t}
           onClose={closeArticle}
-          liked={likedIds.has(active.id)}
-          onToggleLike={handleToggleLike}
         />
       )}
 

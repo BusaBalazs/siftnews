@@ -90,6 +90,21 @@ export function groupByCategory(articles) {
   return map;
 }
 
+export function filterFeedArticles(articles, category, tab, readIds) {
+  return articles.filter((article) =>
+    (category === "all" || article.category === category) &&
+    (tab === "all" || readIds.has(article.id) === (tab === "read"))
+  );
+}
+
+export function feedTabForCategory(articles, category, tab, readIds) {
+  if (category !== "all" && tab !== "all" &&
+      filterFeedArticles(articles, category, tab, readIds).length === 0) {
+    return "all";
+  }
+  return tab;
+}
+
 // Whole days since publication, matching the bucketing used by relativeTime().
 function ageInDays(article, now = Date.now()) {
   if (article.publishedAt == null || article.publishedAt === "") return null;
@@ -114,7 +129,7 @@ export function paginateArticlesByAge(articles, visibleDays, includeUndated, now
     articles: includeUndated ? [...visible, ...undated] : visible,
     hasMore: nextAge !== null || (!includeUndated && undated.length > 0),
     nextDays: nextAge === null ? visibleDays : (Math.floor(nextAge / 3) + 1) * 3,
-    nextIncludesUndated: nextAge === null,
+    nextIncludesUndated: includeUndated || nextAge === null,
   };
 }
 
@@ -142,17 +157,19 @@ export function groupArticlesByAge(articles) {
   }
   return groups;
 }
-// Top N articles by like count. If nothing has any likes yet, falls back
-// to the N most recent articles instead — so the "Popular" rail is never
-// just empty on a fresh site.
-export function getPopularArticles(articles, count = 6) {
-  const liked = articles.filter((a) => (a.likes ?? 0) > 0);
-  if (liked.length > 0) {
-    return [...liked].sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)).slice(0, count);
-  }
-  return [...articles]
-    .sort((a, b) => parsePublishedAt(b.publishedAt) - parsePublishedAt(a.publishedAt))
-    .slice(0, count);
+export function getFeaturedArticles(articles, count = 6) {
+  const publicationTime = (article) => {
+    if (article.publishedAt == null || article.publishedAt === "") return -Infinity;
+    const time = parsePublishedAt(article.publishedAt).getTime();
+    return Number.isFinite(time) ? time : -Infinity;
+  };
+  return [...articles].sort((a, b) => {
+    const scoreDifference = b.score - a.score;
+    if (scoreDifference !== 0) return scoreDifference;
+    const aTime = publicationTime(a);
+    const bTime = publicationTime(b);
+    return aTime === bTime ? 0 : bTime - aTime;
+  }).slice(0, count);
 }
 
 // MP3 link for the article in the given UI language, or null when there is

@@ -3,7 +3,7 @@ import ArticleCard from "./ArticleCard";
 import { categoryLabel } from "../lib/helpers";
 import { useReadArticles } from "../lib/readArticles";
 
-export default function CategorySection({ category, articles, lang, onOpen, likedIds, onToggleLike }) {
+export default function CategorySection({ category, articles, lang, onOpen }) {
   const readIds = useReadArticles();
   if (articles.length === 0) return null;
 
@@ -22,9 +22,7 @@ export default function CategorySection({ category, articles, lang, onOpen, like
             a={a}
             lang={lang}
             onOpen={onOpen}
-            liked={likedIds.has(a.id)}
             read={readIds.has(a.id)}
-            onToggleLike={onToggleLike}
           />
         ))}
       </div>

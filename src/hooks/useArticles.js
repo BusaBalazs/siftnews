@@ -51,14 +51,5 @@ export function useArticles() {
   const categories = useMemo(() => deriveCategories(articles), [articles]);
   const empty = !loading && !error && articles.length === 0;
 
-  // Optimistically adjusts one article's local like count (Firestore is
-  // updated separately in lib/likes.js — this just keeps the UI in sync
-  // without waiting for a full refetch).
-  const bumpLikes = (id, delta) => {
-    setArticles((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, likes: Math.max(0, (a.likes ?? 0) + delta) } : a))
-    );
-  };
-
-  return { articles, categories, loading, error, empty, bumpLikes };
+  return { articles, categories, loading, error, empty };
 }
