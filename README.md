@@ -132,22 +132,19 @@ src/
   lib/
     firebase.js             Firebase app + Firestore client init
     audioManager.js          one-at-a-time playback + shared volume/mute
-    helpers.js               relativeTime / scoreColor / categoryLabel /
-                              deriveCategories / getFeaturedArticles
+    helpers.js               date, category, feed and featured-article helpers
   hooks/useArticles.js       live query against the `stories` collection
   components/
     Header.jsx               FX utility bar, brand and category navigation
     FxTicker.jsx              EUR/HUF, USD/HUF, EUR/USD — MNB official mid-rates via Frankfurter
     AudioPlayer.jsx           card-integrated MP3 player (play, seek, time, volume)
-    HeroCarousel.jsx          top-3-by-score auto-sliding hero
+    HeroCarousel.jsx          newest-six auto-sliding hero
     CategoryIcon.jsx          SVG icons for known categories and a fallback
-    CategorySection.jsx       legacy grouped feed component (not used by the sorted feed)
     ArticleCard.jsx            feed grid card
     ArticleModal.jsx           full article detail view
     PopularRail.jsx            desktop sticky sidebar, top-6 by score
     PopularModal.jsx            mobile bottom-sheet version of the same list
     PopularCard.jsx             compact card shared by the rail and the modal
-    LikeButton.jsx              heart toggle button
     SignalDial.jsx              arc "signal dial" score gauge (signature element)
     LazyImage.jsx               lazy image + skeleton placeholder
     LoadingState.jsx            animated squares shown while stories load
@@ -167,9 +164,8 @@ src/
   optional HU/EN translation lookup for known category names — any
   category not listed there just displays its raw DB value in both
   languages.
-- The relevance `score` drives sorting, badge tier (`breakout` ≥85,
-  `important` ≥70, standard <70), and the color of the signal dial
-  (green ≥80, amber ≥60, red <60) — all in `src/lib/helpers.js`.
+- The relevance `score` drives featured-article ranking and the signal dial;
+  breakout stories (≥85) use the stronger dial color.
 - The social-preview panel is temporarily hidden. Set `SHOW_SOCIAL_PREVIEW`
   to `true` in `src/components/ArticleModal.jsx` to show content from each
   document's `social` field again.

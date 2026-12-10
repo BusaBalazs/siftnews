@@ -20,7 +20,7 @@
 
 :root {
   color-scheme: light;
-  --primary: #e52e72;
+  --primary: #0bc1da;
   --bg: #f6f7fa;
   --card: #ffffff;
   --ink: #12141d;
@@ -930,29 +930,6 @@ select:focus-visible {
   color: var(--ink-faint);
   font-size: 11px;
 }
-.newsletter-box {
-  margin-top: 6px;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--primary) 6%, transparent);
-  text-align: center;
-}
-.newsletter-box strong {
-  display: block;
-  color: var(--primary);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.newsletter-box p {
-  margin-top: 6px;
-  color: var(--ink-muted);
-  font-size: 12px;
-  line-height: 1.45;
-}
-
 /* ---------- footer ---------- */
 .site-footer {
   display: flex;

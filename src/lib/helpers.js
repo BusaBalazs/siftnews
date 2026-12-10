@@ -53,12 +53,6 @@ export function relativeTime(iso, lang) {
   return `${mins}m ago`;
 }
 
-export function scoreColor(score) {
-  if (score >= 80) return "#22C55E";
-  if (score >= 60) return "#F2A93B";
-  return "#EF4444";
-}
-
 // Translated label for a category if known, otherwise the raw DB value —
 // so a category present in Firestore but missing from CATEGORY_LABELS
 // still renders instead of disappearing.
@@ -73,21 +67,6 @@ export function deriveCategories(articles) {
   return [...new Set(articles.map((a) => a.category).filter(Boolean))].sort((a, b) =>
     a.localeCompare(b)
   );
-}
-
-// Articles grouped by category, each group sorted by score descending.
-// Categories themselves are not part of the return order here — read the
-// keys and sort with deriveCategories() (or Object.keys(...).sort()) for
-// a stable alphabetical section order.
-export function groupByCategory(articles) {
-  const map = {};
-  for (const a of articles) {
-    if (!a.category) continue;
-    if (!map[a.category]) map[a.category] = [];
-    map[a.category].push(a);
-  }
-  Object.values(map).forEach((list) => list.sort((a, b) => b.score - a.score));
-  return map;
 }
 
 export function filterFeedArticles(articles, category, tab, readIds) {

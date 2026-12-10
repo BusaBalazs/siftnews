@@ -19,7 +19,6 @@ import {
   useAudioSettings,
 } from "../lib/audioManager";
 
-//------------------------------------------------------------------------------
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";
   const m = Math.floor(sec / 60);
@@ -27,8 +26,6 @@ function formatTime(sec) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-//------------------------------------------------------------------------------
-//------------------------------------------------------------------------------
 export default function AudioPlayer({ src, lang, articleId }) {
   const t = STRINGS[lang];
   const audioRef = useRef(null);
@@ -38,7 +35,6 @@ export default function AudioPlayer({ src, lang, articleId }) {
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
 
-  //------------------------------------------------------------------------------
   useEffect(() => {
     const el = acquireAudio(src);
     audioRef.current = el;
@@ -80,7 +76,6 @@ export default function AudioPlayer({ src, lang, articleId }) {
             : "playing",
     );
 
-    //------------------------------------------------------------------------------
     return () => {
       Object.entries(events).forEach(([name, handler]) =>
         el.removeEventListener(name, handler),
@@ -133,7 +128,6 @@ export default function AudioPlayer({ src, lang, articleId }) {
   const progressPct = duration ? (current / duration) * 100 : 0;
   const playing = status === "playing";
 
-  //------------------------------------------------------------------------------
   return (
     <div
       role="group"

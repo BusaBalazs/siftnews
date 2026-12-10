@@ -131,13 +131,13 @@ export default function App() {
     }
   };
 
-  // The hero always shows the newest three articles, independent of category.
+  // The hero always shows the newest six articles, independent of category.
   const hero = useMemo(
     () =>
-      groupArticlesByAge(pagination.articles)
+      groupArticlesByAge(articles)
         .flatMap((group) => group.articles)
-        .slice(0, 3),
-    [pagination.articles],
+        .slice(0, 6),
+    [articles],
   );
 
   const feedPagination = useMemo(
@@ -348,7 +348,6 @@ export default function App() {
                       lang={lang}
                       t={t}
                       onOpen={openArticle}
-                      readIds={readIds}
                     />
                   </div>
                 )}

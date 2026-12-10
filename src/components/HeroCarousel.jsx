@@ -3,7 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { relativeTime, categoryLabel } from "../lib/helpers";
 import CategoryIcon, { iconKey } from "./CategoryIcon";
 
-function HeroCopy({ article, lang, t, onOpen, read, exiting = false, onExitEnd }) {
+function HeroCopy({ article, lang, t, onOpen, exiting = false, onExitEnd }) {
   const publishedTime = relativeTime(article.publishedAt, lang);
 
   return (
@@ -14,7 +14,6 @@ function HeroCopy({ article, lang, t, onOpen, read, exiting = false, onExitEnd }
     >
       <div className="article-category-row">
         <div className={`category-kicker cat-${iconKey(article.category)}`}><CategoryIcon category={article.category} /><span>{categoryLabel(article.category, lang)}</span></div>
-        {read && <span className="article-read-status">{t.readStatus}</span>}
       </div>
       <h1><button disabled={exiting} onClick={() => onOpen(article)}>{article[lang].title}</button></h1>
       <p className="hero-excerpt">{article[lang].excerpt}</p>
@@ -28,7 +27,7 @@ function HeroCopy({ article, lang, t, onOpen, read, exiting = false, onExitEnd }
   );
 }
 
-export default function HeroCarousel({ items, lang, t, onOpen, readIds }) {
+export default function HeroCarousel({ items, lang, t, onOpen }) {
   const [slide, setSlide] = useState({ index: 0, previousIndex: null, transition: 0 });
   const timer = useRef(null);
 
@@ -61,7 +60,6 @@ export default function HeroCarousel({ items, lang, t, onOpen, readIds }) {
         {previous && <HeroCopy
           key={`out-${transition}`}
           article={previous}
-          read={readIds.has(previous.id)}
           lang={lang}
           t={t}
           onOpen={onOpen}
@@ -71,7 +69,7 @@ export default function HeroCarousel({ items, lang, t, onOpen, readIds }) {
             setSlide((s) => s.transition === transition ? { ...s, previousIndex: null } : s);
           }}
         />}
-        <HeroCopy key={`in-${transition}`} article={a} read={readIds.has(a.id)} lang={lang} t={t} onOpen={onOpen} />
+        <HeroCopy key={`in-${transition}`} article={a} lang={lang} t={t} onOpen={onOpen} />
       </div>
       <div className="hero-mark" aria-hidden="true"><span><span className="hero-mark-initial">S</span>N</span></div>
       {items.length > 1 && <div className="hero-controls">

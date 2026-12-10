@@ -12,11 +12,8 @@ import {
 import AudioPlayer from "./AudioPlayer";
 import { relativeTime, categoryLabel, getAudioUrl } from "../lib/helpers";
 
-//----------------------------------------------------------------------------
 const SHOW_SOCIAL_PREVIEW = false;
 
-//----------------------------------------------------------------------------
-//----------------------------------------------------------------------------
 export default function ArticleModal({
   a,
   lang,
@@ -31,7 +28,6 @@ export default function ArticleModal({
   const [progress, setProgress] = useState(0);
   const scrollRef = useRef(null);
   
-  //----------------------------------------------------------------------------
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
@@ -45,7 +41,6 @@ export default function ArticleModal({
     setTimeout(() => setCopied(false), 1800);
   };
   
-  //----------------------------------------------------------------------------
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -60,7 +55,6 @@ export default function ArticleModal({
     { label: t.shouldRead, text: a[lang].should_read_original },
   ];
   
-  //----------------------------------------------------------------------------
   return (
     <div
       className="fixed inset-0 z-50 flex items-start md:items-center justify-center p-0 md:p-6"
