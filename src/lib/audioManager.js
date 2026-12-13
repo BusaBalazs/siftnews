@@ -25,6 +25,7 @@ function load() {
 let state = typeof window === "undefined" ? { volume: DEFAULT_VOLUME, muted: false } : load();
 let current = null;
 const audioEntries = new Map();
+const playbackOwners = new WeakMap();
 const listeningTimes = new Map();
 const listeners = new Set();
 
@@ -119,15 +120,20 @@ export function releaseAudio(src, audio) {
 }
 
 // Call right before play(): pauses whichever other article was playing.
-export function claimPlayback(el, articleId) {
+export function claimPlayback(el, articleId, owner) {
   if (current && current !== el) current.pause();
   current = el;
+  playbackOwners.set(el, owner);
   for (const entry of audioEntries.values()) {
     if (entry.audio === el) {
       entry.tracker.setArticleId(articleId);
       break;
     }
   }
+}
+
+export function ownsPlayback(el, owner) {
+  return playbackOwners.get(el) === owner;
 }
 
 export function releasePlayback(el) {

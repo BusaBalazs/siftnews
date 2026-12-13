@@ -96,9 +96,18 @@ Firebase Storage; the download link is stored on the story document:
   remembered in `localStorage` (`src/lib/audioManager.js`).
 - A story is marked as read in this browser when opened or after four seconds
   of actual listening. Seeking and paused or buffering time do not count.
-  When listening from the feed without opening the story, its read marker
-  appears immediately; it moves between feed filters on the next tab change
-  or page load.
+  Its read marker appears immediately; it moves between feed filters on the
+  next tab change or page load.
+- The sequential player appears on the latest-news tab and plays unread stories
+  with ready audio in the selected language, newest first, independently of
+  "More news". Its counter shows read and total stories.
+  Stories marked read are removed from the queue when changing feed tabs or
+  reloading, matching the feed. Opening a story pauses sequential playback.
+  Changing tabs stops the player. Changing tabs or reloading resets the saved
+  per-language position in `localStorage` to the newest playable unread story;
+  playback starts when the user presses play.
+  The player docks while scrolling past the hero, below the desktop header or
+  at the top on smaller screens.
 
 ## Layout
 

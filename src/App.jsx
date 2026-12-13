@@ -3,6 +3,7 @@ import { ArrowUp, BookOpenCheck, LayoutGrid, Newspaper } from "lucide-react";
 import Header from "./components/Header";
 import HeroCarousel from "./components/HeroCarousel";
 import ArticleCard from "./components/ArticleCard";
+import NewsSequencePlayer from "./components/NewsSequencePlayer";
 import PopularRail from "./components/PopularRail";
 import PopularModal from "./components/PopularModal";
 import ArticleModal from "./components/ArticleModal";
@@ -14,6 +15,7 @@ import { useArticles } from "./hooks/useArticles";
 import { feedTabForCategory, filterFeedArticles, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge } from "./lib/helpers";
 import { stopPlayback } from "./lib/audioManager";
 import { markArticleRead, useReadArticles } from "./lib/readArticles";
+import { resetSequenceProgress } from "./lib/newsSequence";
 
 // Default theme follows the OS/browser color-scheme preference; the
 // header toggle still lets the user override it for the session.
@@ -87,7 +89,6 @@ export default function App() {
   useEffect(() => {
     if (!active) return;
     markArticleRead(active.id);
-    setFeedReadIds((ids) => ids.has(active.id) ? ids : new Set(ids).add(active.id));
   }, [active]);
 
   useEffect(() => {
@@ -111,9 +112,14 @@ export default function App() {
 
   const changeFeedTab = (nextTab) => {
     if (nextTab === feedTab) return;
+    resetSequenceProgress(articles, lang, readIds);
     setFeedReadIds(readIds);
     setFeedTab(nextTab);
   };
+
+  useEffect(() => {
+    if (feedTab !== "unread") resetSequenceProgress(articles, lang, readIds);
+  }, [articles, feedTab, lang, readIds]);
 
   const openArticle = (article) => {
     window.history.pushState(
@@ -182,7 +188,7 @@ export default function App() {
     const heroExited = !!heroRef.current && heroRef.current.getBoundingClientRect().bottom <= 0;
     setIsMobile(window.innerWidth <= 700);
     setHeroPassed(window.innerWidth >= 1024 && heroExited);
-    setShowMobileScrollTop(window.innerWidth <= 700 && heroExited);
+    setShowMobileScrollTop(window.innerWidth < 1024 && heroExited);
   }, []);
 
   useEffect(() => {
@@ -362,6 +368,16 @@ export default function App() {
                   </button>
                 </div>
                 <div className="feed-content">
+                  {feedTab === "unread" && <NewsSequencePlayer
+                    key={lang}
+                    articles={articles}
+                    lang={lang}
+                    readIds={readIds}
+                    feedReadIds={feedReadIds}
+                    articleOpen={Boolean(active)}
+                    dock={heroPassed || showMobileScrollTop}
+                    headerHeight={headerHeight}
+                  />}
                   {feedGroups.length === 0 && (
                     <EmptyState title={t.noPeriodTitle} subtitle={t.noPeriodSubtitle} />
                   )}

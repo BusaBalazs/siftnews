@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { acquireAudio, claimPlayback, releaseAudio, setVolume, stopPlayback } from "./audioManager.js";
+import { acquireAudio, claimPlayback, ownsPlayback, releaseAudio, setVolume, stopPlayback } from "./audioManager.js";
 
 class FakeAudio extends EventTarget {
   constructor() {
@@ -76,6 +76,26 @@ test("starting another article pauses the previous one", () => {
     assert.equal(first.paused, true);
     assert.equal(second.paused, false);
     releaseAudio("second.mp3", second);
+    stopPlayback();
+  } finally {
+    stopPlayback();
+    globalThis.Audio = originalAudio;
+  }
+});
+
+test("playback ownership follows the player that last claimed shared audio", () => {
+  const originalAudio = globalThis.Audio;
+  globalThis.Audio = FakeAudio;
+  try {
+    const audio = acquireAudio("owner.mp3");
+    const sequence = {};
+    const card = {};
+    claimPlayback(audio, "article", sequence);
+    assert.equal(ownsPlayback(audio, sequence), true);
+    claimPlayback(audio, "article", card);
+    assert.equal(ownsPlayback(audio, sequence), false);
+    assert.equal(ownsPlayback(audio, card), true);
+    releaseAudio("owner.mp3", audio);
     stopPlayback();
   } finally {
     stopPlayback();

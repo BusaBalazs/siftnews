@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { collection, getDocs, orderBy, query } from "firebase/firestore";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { deriveCategories } from "../lib/helpers";
 
 /**
- * Loads articles live from the Firestore `stories` collection, ordered by
+ * Subscribes to articles in the Firestore `stories` collection, ordered by
  * relevance `score` descending — matching the document schema described
  * in the project brief (url, image, siteName, author, publishedAt, score,
  * category, subCategory, tags, hu, en, social).
@@ -19,30 +19,27 @@ export function useArticles() {
 
   useEffect(() => {
     let cancelled = false;
-
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const q = query(collection(db, "stories"), orderBy("score", "desc"));
-        const snap = await getDocs(q);
+    setLoading(true);
+    setError(null);
+    const q = query(collection(db, "stories"), orderBy("score", "desc"));
+    const unsubscribe = onSnapshot(
+      q,
+      (snap) => {
         if (cancelled) return;
-
-        const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        setArticles(docs);
-      } catch (err) {
+        setArticles(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        setLoading(false);
+      },
+      (err) => {
         if (cancelled) return;
-        console.error("[useArticles] Firestore fetch failed:", err);
+        console.error("[useArticles] Firestore subscription failed:", err);
         setError(err);
         setArticles([]);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    load();
+        setLoading(false);
+      },
+    );
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, []);
 
