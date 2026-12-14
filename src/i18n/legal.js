@@ -1,5 +1,5 @@
 /**
- * Legal documents (Privacy Policy, Terms of Use, Imprint) in Hungarian and English.
+ * Legal documents and contact information in Hungarian and English.
  *
  * Block shapes inside a section's `blocks`:
  *   "text"            paragraph
@@ -672,6 +672,80 @@ const imprintEn = [
   },
 ];
 
+const contactHu = [
+  {
+    h: "1. Általános megkeresések",
+    blocks: [
+      "A Shift News-szal, a weboldal működésével vagy a közzétett tartalmakkal kapcsolatos általános kérdéseket az alábbi elérhetőségen várjuk:",
+      {
+        kv: [
+          ["Kapcsolattartó", "[Busa Balázs]"],
+          ["E-mail", "[info@qrmb.hu]"],
+        ],
+      },
+      "Kérjük, hogy üzenetedben röviden írd le a megkeresésed tárgyát, és ha konkrét cikkről van szó, add meg annak címét vagy hivatkozását is.",
+    ],
+  },
+  {
+    h: "2. Sajtó- és együttműködési megkeresések",
+    blocks: [
+      "Sajtókapcsolatokkal, szakmai együttműködésekkel és a Shift News szolgáltatásával kapcsolatos javaslatokkal ugyanazon az e-mail-címen veheted fel velünk a kapcsolatot.",
+      "A megkereséseket lehetőség szerint ésszerű határidőn belül megválaszoljuk. A válaszadás ideje a kérdés összetettségétől és a szükséges egyeztetésektől függhet.",
+    ],
+  },
+  {
+    h: "3. Tartalommal kapcsolatos jelzések",
+    blocks: [
+      "Ha pontatlanságot, hibás hivatkozást, jogsértőnek vélt tartalmat vagy más javítandó problémát találsz, kérjük, küldd el a pontos URL-t és a jelzésed rövid leírását.",
+      "A bejelentéseket megvizsgáljuk, és indokolt esetben javítjuk vagy frissítjük az érintett tartalmat. A külső források eredeti tartalmáért azok üzemeltetői felelnek.",
+    ],
+  },
+  {
+    h: "4. Adatvédelemmel kapcsolatos megkeresések",
+    blocks: [
+      "A személyes adatok kezelésével és az érintetti jogok gyakorlásával kapcsolatban az Adatkezelési tájékoztató rendelkezései az irányadók.",
+      "Adatvédelmi kérelmedet vagy kérdésedet a fenti kapcsolattartási e-mail-címen küldheted el. Kérjük, hogy a kérelemben jelöld meg, milyen ügyben keresel minket.",
+    ],
+  },
+];
+
+const contactEn = [
+  {
+    h: "1. General enquiries",
+    blocks: [
+      "For general questions about Shift News, the operation of the Website or published content, please use the following contact details:",
+      {
+        kv: [
+          ["Contact person", "[Balazs Busa]"],
+          ["Email", "[info@qrmb.hu]"],
+        ],
+      },
+      "Please briefly describe the subject of your enquiry and, if it concerns a specific article, include its title or URL.",
+    ],
+  },
+  {
+    h: "2. Press and partnership enquiries",
+    blocks: [
+      "You can use the same email address for press enquiries, professional partnerships and suggestions relating to the Shift News service.",
+      "We aim to respond within a reasonable time. Response times may depend on the complexity of the enquiry and any necessary coordination.",
+    ],
+  },
+  {
+    h: "3. Content feedback",
+    blocks: [
+      "If you find an inaccuracy, broken link, potentially unlawful content or another issue that should be corrected, please send us the exact URL and a brief description of the issue.",
+      "We review submitted reports and, where appropriate, correct or update the relevant content. The operators of external sources are responsible for their original content.",
+    ],
+  },
+  {
+    h: "4. Privacy enquiries",
+    blocks: [
+      "The Privacy Policy governs the processing of personal data and the exercise of data subject rights.",
+      "You can send a privacy request or question to the contact email address above. Please indicate the subject of your request in your message.",
+    ],
+  },
+];
+
 export const LEGAL_PAGES = {
   privacy: {
     meta: true,
@@ -697,6 +771,19 @@ export const LEGAL_PAGES = {
       title: "Terms of Use",
       lead: "The rules governing use of the Shift News website.",
       sections: termsEn,
+    },
+  },
+  contact: {
+    meta: false,
+    hu: {
+      title: "Kapcsolat",
+      lead: "Kérdésed, észrevételed vagy együttműködési javaslatod van? Vedd fel velünk a kapcsolatot.",
+      sections: contactHu,
+    },
+    en: {
+      title: "Contact",
+      lead: "Have a question, suggestion or partnership enquiry? Get in touch with us.",
+      sections: contactEn,
     },
   },
   imprint: {

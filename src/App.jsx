@@ -26,7 +26,12 @@ function getPreferredTheme() {
     : "light";
 }
 
-const LEGAL_ROUTES = { "/privacy": "privacy", "/terms": "terms", "/imprint": "imprint" };
+const LEGAL_ROUTES = {
+  "/privacy": "privacy",
+  "/terms": "terms",
+  "/contact": "contact",
+  "/imprint": "imprint",
+};
 
 function getLegalPage() {
   return LEGAL_ROUTES[window.location.hash.replace(/^#/, "")] ?? null;
@@ -530,7 +535,7 @@ export default function App() {
         <nav className="footer-links">
           <a href="#/privacy">{t.privacy}</a>
           <a href="#/terms">{t.terms}</a>
-          <a href="#top">{t.contact}</a>
+          <a href="#/contact">{t.contact}</a>
           <a href="#/imprint">{t.imprint}</a>
         </nav>
       </footer>
