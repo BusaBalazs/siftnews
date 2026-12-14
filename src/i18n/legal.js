@@ -19,8 +19,8 @@ const termsHu = [
       "A Weboldal üzemeltetője:",
       {
         kv: [
-          ["Név / cégnév", "[üzemeltető neve]"],
-          ["E-mail", "[kapcsolattartási e-mail-cím]"],
+          ["Név", "[Busa Balázs]"],
+          ["E-mail", "[info@grmb.hu]"],
           ["Weboldal", "[weboldal címe]"],
         ],
       },
@@ -49,7 +49,14 @@ const termsHu = [
     h: "2. A szolgáltatás jellege",
     blocks: [
       "A Shift News digitális hírplatform, amely többek között az alábbi témakörökben tesz közzé tartalmakat:",
-      ["Technológia;", "Politika;", "Tudomány;", "Gazdaság;", "Társadalom;", "Egyéb témák."],
+      [
+        "Technológia;",
+        "Politika;",
+        "Tudomány;",
+        "Gazdaság;",
+        "Társadalom;",
+        "Egyéb témák.",
+      ],
       "A Weboldalon megjelenő tartalmak között saját szerkesztésű összefoglalók, hírszemlék, elemző jellegű ismertetők és külső forrásokra mutató hivatkozások is szerepelhetnek.",
       "A Weboldal nem minősül hivatalos hírügynökségnek, és a tartalmak nem helyettesítik az eredeti források elolvasását.",
     ],
@@ -139,8 +146,8 @@ const termsEn = [
       "Website operator:",
       {
         kv: [
-          ["Name / Company", "[operator's full legal name]"],
-          ["Email", "[contact email]"],
+          ["Name", "[Balazs Busa]"],
+          ["Email", "[info@grmb.hu]"],
           ["Website", "[website URL]"],
         ],
       },
@@ -169,7 +176,14 @@ const termsEn = [
     h: "2. Nature of the Service",
     blocks: [
       "Shift News is a digital news platform covering topics including:",
-      ["Technology;", "Politics;", "Science;", "Business and Economy;", "Society;", "Other topics."],
+      [
+        "Technology;",
+        "Politics;",
+        "Science;",
+        "Business and Economy;",
+        "Society;",
+        "Other topics.",
+      ],
       "The Website may contain original editorial summaries, news digests, explanatory articles and links to external sources.",
       "The Website is not an official news agency. Its content does not replace consulting the original sources.",
     ],
@@ -249,19 +263,21 @@ const termsEn = [
   },
 ];
 
+//----------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+
 const privacyHu = [
   {
     h: "1. Általános információk",
     blocks: [
-      "A Shift News (a továbbiakban: „Weboldal”) egy magyar és angol nyelven elérhető digitális hírplatform, amely technológiai, tudományos, politikai, gazdasági és társadalmi témájú híreket és szerkesztett tartalmakat tesz közzé.",
+      "A Shift News (a továbbiakban: „Weboldal”) egy magyar és angol nyelven elérhető digitális hírplatform, amely elsősorban technológiai, tudományos, politikai, gazdasági és társadalmi témájú híreket és szerkesztett tartalmakat tesz közzé. Célja, hogy gyors áttekintést nyújtson a hírekről. Különböző forrásokból származó információkat dolgoz fel és jelenít meg, hírszemléket készít.",
       "A Weboldal üzemeltetője:",
       {
         kv: [
-          ["Név / cégnév", "[üzemeltető neve]"],
-          ["Székhely / lakcím", "[cím]"],
-          ["E-mail", "[adatvédelmi vagy kapcsolattartási e-mail-cím]"],
-          ["Weboldal", "[weboldal címe]"],
-          ["Adatkezelő képviselője", "[név, ha releváns]"],
+          ["Név", "[Busa Balázs]"],
+          ["E-mail", "[info@qrmb.hu]"],
+          ["Weboldal", "[a weboldal tényleges címe]"],
         ],
       },
       "Az adatkezelő felel a Weboldal használata során megvalósuló személyesadat-kezelésekért.",
@@ -271,8 +287,9 @@ const privacyHu = [
   {
     h: "2. Milyen adatokat kezelünk?",
     blocks: [
-      "A Shift News elsődlegesen nyilvánosan elérhető szerkesztett tartalmakat szolgáltat. A Weboldal böngészése önmagában nem feltétlenül igényel regisztrációt vagy személyes adatok megadását.",
+      "A Shift News elsődlegesen nyilvánosan elérhető szerkesztett tartalmakat szolgáltat. A Weboldal böngészése önmagában nem igényel regisztrációt vagy személyes adatok megadását.",
       "A Weboldal működésétől és az igénybe vett funkcióktól függően az alábbi adatokat kezelhetjük:",
+
       { h3: "2.1. Technikai adatok és szervernaplók" },
       "A Weboldal biztonságos és megfelelő működésének biztosítása érdekében a tárhely- és infrastruktúra-szolgáltatók technikai adatokat rögzíthetnek, például:",
       [
@@ -283,61 +300,69 @@ const privacyHu = [
         "operációs rendszer;",
         "a kapcsolódás technikai adatai.",
       ],
-      "**Az adatkezelés célja:** a Weboldal működésének biztosítása, hibakeresés, visszaélések megelőzése és informatikai biztonság.",
-      "**Jogalap:** az adatkezelő jogos érdeke (GDPR 6. cikk (1) bekezdés f) pont).",
-      "**Megőrzési idő:** [a szervernaplók tényleges megőrzési ideje].",
-      { h3: "2.2. Kapcsolatfelvétel" },
+      "**Az adatkezelés célja:** a Weboldal biztonságos és megfelelő működésének biztosítása, a technikai hibák feltárása, a visszaélések megelőzése és az informatikai biztonság fenntartása.",
+      "**Jogalap:** az adatkezelő jogos érdeke (GDPR 6. cikk (1) bekezdés f) pont). A jogos érdek különösen a szolgáltatás biztonságos működéséhez és a visszaélések megelőzéséhez kapcsolódik.",
+      "**Megőrzési idő:** [a szervernaplók tényleges megőrzési ideje, a tárhely- és infrastruktúra-szolgáltatók beállításai alapján].",
+
+      { h3: "2.2. Helyi adattárolás (Local Storage)" },
+      "A Weboldal a böngésző Local Storage funkcióját használja bizonyos, a felhasználói élményt és a szolgáltatások kényelmes használatát támogató információk helyi tárolására.",
+      "Ennek keretében a Weboldal például az alábbi adatokat tárolhatja a felhasználó eszközén:",
+      [
+        "az olvasott cikkek azonosítói;",
+        "a hanganyag lejátszásának aktuális pozíciója, a lejátszás megszakításának és folytatásának támogatása érdekében.",
+      ],
+      "Ezek az adatok a felhasználó böngészőjében, helyileg kerülnek tárolásra, és a megfelelő funkciók biztosítását szolgálják. Az adatok nem kerülnek automatikusan továbbításra az adatkezelő szerverére.",
+      "**Az adatkezelés célja:** az olvasott cikkek állapotának megjegyzése, valamint a hanganyag lejátszásának megszakítás utáni folytatása.",
+      "**Kezelt adatok:** az olvasott cikkek azonosítói és a hanganyag lejátszási pozíciója.",
+      "**Tárolás helye:** a felhasználó saját böngészőjének Local Storage tárhelye.",
+      "**Megőrzési idő:** az adatok a felhasználó böngészőjének helyi tárhelyén maradnak mindaddig, amíg a felhasználó azokat nem törli, vagy a Weboldal működése során nem törlődnek, illetve nem íródnak felül. Az adatok a böngésző adatainak törlésével is eltávolíthatók.",
+
+      { h3: "2.3. Kapcsolatfelvétel" },
       "Amennyiben e-mailben vagy a Weboldalon elérhető kapcsolatfelvételi felületen keresztül kapcsolatba lépsz velünk, az üzenet megválaszolásához szükséges adatokat kezelhetjük.",
       "Ilyen adatok lehetnek:",
-      ["név;", "e-mail-cím;", "az üzenet tartalma;", "a kapcsolatfelvétel időpontja."],
+      [
+        "név;",
+        "e-mail-cím;",
+        "az üzenet tartalma;",
+        "a kapcsolatfelvétel időpontja.",
+      ],
       "**Az adatkezelés célja:** a megkeresések megválaszolása és az ügyintézés.",
       "**Jogalap:** az érintett hozzájárulása, illetve a megkeresés jellegétől függően az adatkezelő jogos érdeke vagy szerződéskötést megelőző lépések megtétele.",
       "**Megőrzési idő:** a megkeresés lezárásától számított [megőrzési idő], kivéve, ha jogszabály hosszabb megőrzést ír elő.",
-      { h3: "2.3. Hírlevél és elektronikus értesítések" },
-      "Amennyiben a Shift News hírlevélre vagy rendszeres elektronikus értesítésekre történő feliratkozást biztosít, a feliratkozás során megadott e-mail-címet és az ehhez kapcsolódó hozzájárulási adatokat kezelhetjük.",
-      "**Az adatkezelés célja:** hírekkel, frissítésekkel és a szolgáltatással kapcsolatos információkkal történő kapcsolattartás.",
-      "**Jogalap:** az érintett önkéntes hozzájárulása.",
-      "A hozzájárulás bármikor visszavonható a levelekben található leiratkozási lehetőségen keresztül, vagy az adatkezelőnek küldött üzenettel.",
-      { h3: "2.4. Felhasználói fiókok és előfizetések" },
-      "Amennyiben a Shift News később regisztrációs, előfizetési vagy fizetős tartalmakhoz kapcsolódó funkciókat vezet be, az ezekhez szükséges személyes adatok kezeléséről külön, részletes tájékoztatást biztosítunk.",
-      "Ez kiterjedhet a felhasználói fiók adataira, az előfizetés állapotára, a számlázási adatokra és a fizetési szolgáltató által kezelt tranzakciós adatokra.",
-      "A konkrét adatkezelési célokat, jogalapokat, megőrzési időket és szolgáltatókat az adott funkció bevezetése előtt pontosítjuk.",
     ],
   },
   {
     h: "3. Sütik (cookie-k) és hasonló technológiák",
     blocks: [
-      "A Weboldal működéséhez szükséges sütiket és hasonló technológiákat alkalmazhatunk.",
-      "Ezek célja lehet:",
-      [
-        "a Weboldal alapvető működésének biztosítása;",
-        "a nyelvi beállítások megjegyzése;",
-        "a felhasználói munkamenet fenntartása;",
-        "a biztonságos működés támogatása.",
-      ],
-      "Amennyiben a Weboldal statisztikai vagy marketingcélú sütiket is használ, ezek alkalmazására – ahol ezt jogszabály előírja – előzetes hozzájárulást kérünk.",
-      "A sütibeállítások a böngészőben is kezelhetők.",
-      "**A ténylegesen használt sütik listája és megőrzési ideje:** [kitöltendő, a weboldal technikai ellenőrzése alapján].",
+      "A Weboldal működése során sütik és egyéb helyi adattárolási technológiák alkalmazására kerülhet sor.",
+      "A Weboldal jelenleg Local Storage technológiát használ az olvasott cikkek állapotának és a hanganyagok lejátszási pozíciójának megőrzésére. Ezek a funkciók a felhasználói élményt és a kért szolgáltatások kényelmes használatát támogatják.",
+      "A Local Storage és a sütik technikailag eltérő megoldások, azonban az elektronikus hírközlési adatvédelmi szabályok szempontjából mindkettő releváns lehet.",
+      "Amennyiben a Weboldal a jövőben olyan statisztikai vagy marketingcélú sütiket, illetve hasonló technológiákat alkalmaz, amelyekhez előzetes hozzájárulás szükséges, az adatkezelő az adatgyűjtés megkezdése előtt megfelelő tájékoztatást és hozzájárulási lehetőséget biztosít.",
+      "A böngésző beállításaiban a sütik és a helyi adattárolási adatok kezelhetők, illetve törölhetők.",
+      "**A ténylegesen használt sütik és hasonló technológiák listáját, célját és megőrzési idejét a Weboldal technikai működésének ellenőrzése alapján kell véglegesíteni.**",
     ],
   },
   {
     h: "4. Adatfeldolgozók és külső szolgáltatók",
     blocks: [
-      "A Weboldal működtetése során külső technológiai szolgáltatók közreműködését vehetjük igénybe.",
-      "A projekt jelenlegi technológiai környezetében ilyen szolgáltatás lehet:",
+      "A Weboldal és a kapcsolódó háttérrendszerek működtetése során külső technológiai szolgáltatók közreműködését vehetjük igénybe.",
+      "A Weboldal jelenlegi technológiai környezetében az alábbi szolgáltatások vehetnek részt az adatkezelésben:",
       [
-        "**Oracle Cloud Infrastructure:** szerver-infrastruktúra és háttérrendszer működtetése.",
-        "**Google Firebase / Google Cloud:** az alkalmazás adatainak tárolása és kapcsolódó felhőszolgáltatások.",
-        "**[Egyéb szolgáltató]:** [szolgáltatás és adatkezelési szerep].",
+        "**Oracle Cloud Infrastructure:** a háttérrendszer és az automatizációs infrastruktúra üzemeltetéséhez kapcsolódó felhőszolgáltatás.",
+        "**Google Firebase / Google Cloud:** az alkalmazás adatainak tárolása, adatbázis-kezelés és kapcsolódó felhőszolgáltatások.",
+        "**OpenRouter:** mesterségesintelligencia-modellek elérésére használt szolgáltatás, amely a tartalomfeldolgozási folyamatokban vehet részt.",
+        "**Egyéb AI- és TTS-szolgáltatók:** a mesterséges intelligencián alapuló tartalomfeldolgozás és hanganyag-előállítás során igénybe vett szolgáltatók, a ténylegesen alkalmazott szolgáltatások és adatáramlás függvényében.",
+        "**Frontend tárhelyszolgáltató:** [a tényleges szolgáltató neve és az általa nyújtott szolgáltatás].",
       ],
-      "A szolgáltatók az adatkezelő utasításai szerint, a szolgáltatás nyújtásához szükséges mértékben kezelhetnek adatokat, amennyiben adatfeldolgozóként járnak el.",
-      "A konkrét szolgáltatók, adatfeldolgozói szerepkörök, adatfeldolgozási helyek és esetleges harmadik országba történő adattovábbítások részleteit a tényleges szolgáltatói szerződések és beállítások alapján kell meghatározni.",
+      "A szolgáltatók az adatkezelő utasításai szerint, a szolgáltatás nyújtásához szükséges mértékben kezelhetnek személyes adatokat, amennyiben adatfeldolgozóként járnak el.",
+      "Egyes szolgáltatók önálló adatkezelőként is eljárhatnak. Az egyes szolgáltatók pontos adatkezelési szerepét, az általuk kezelt adatok körét, az adatfeldolgozási helyeket és az esetleges harmadik országba történő adattovábbításokat a tényleges szolgáltatói feltételek és beállítások alapján kell meghatározni.",
     ],
   },
   {
     h: "5. Adattovábbítás",
     blocks: [
       "Személyes adatokat harmadik fél részére kizárólag megfelelő jogalappal, a szolgáltatás működtetéséhez szükséges mértékben vagy jogszabályi kötelezettség alapján továbbítunk.",
+      "A Weboldal működtetéséhez igénybe vett külső szolgáltatók a szolgáltatás biztosításához szükséges adatokat kezelhetik.",
       "Ha az adatok az Európai Gazdasági Térségen kívüli országba kerülnek, az adattovábbításra a GDPR V. fejezetében meghatározott garanciák alkalmazandók.",
     ],
   },
@@ -356,7 +381,7 @@ const privacyHu = [
         "élni az adathordozhatósághoz való joggal, amennyiben annak feltételei fennállnak.",
       ],
       "Kérelmedet az alábbi e-mail-címen küldheted el:",
-      "**[adatvédelmi kapcsolattartási e-mail-cím]**",
+      "**info@qrmb.hu**",
       "A kérelmeket a GDPR szerinti határidőn belül kezeljük.",
     ],
   },
@@ -389,162 +414,170 @@ const privacyEn = [
   {
     h: "1. General Information",
     blocks: [
-      "Shift News (the “Website”) is a digital news platform available in Hungarian and English, publishing news and editorial content on technology, science, politics, business and society.",
-      "The operator of the Website:",
+      "Shift News (hereinafter referred to as the “Website”) is a digital news platform available in Hungarian and English. It primarily publishes news and editorial content covering technology, science, politics, business, and society. Its purpose is to provide readers with a concise overview of current events. The Website processes and presents information from various sources and publishes curated news summaries.",
+      "Website operator and data controller:",
       {
         kv: [
-          ["Name / Company name", "[operator's name]"],
-          ["Registered office / address", "[address]"],
-          ["Email", "[privacy or contact email address]"],
-          ["Website", "[website URL]"],
-          ["Controller's representative", "[name, if relevant]"],
+          ["Name", "Balazs Busa"],
+          ["E-mail", "info@qrmb.hu"],
+          ["Website", "[actual website address]"],
         ],
       },
-      "The controller is responsible for the processing of personal data that takes place when the Website is used.",
-      "This notice has been prepared in accordance with Regulation (EU) 2016/679 of the European Parliament and of the Council (GDPR) and the applicable Hungarian data protection legislation.",
+      "The data controller is responsible for the processing of personal data carried out in connection with the use of the Website.",
+      "This Privacy Policy has been prepared in accordance with Regulation (EU) 2016/679 of the European Parliament and of the Council (General Data Protection Regulation – GDPR), as well as applicable Hungarian data protection legislation.",
     ],
   },
   {
     h: "2. What Data Do We Process?",
     blocks: [
-      "Shift News primarily provides publicly available editorial content. Browsing the Website does not necessarily require registration or the submission of personal data.",
-      "Depending on how the Website operates and which features you use, we may process the following data:",
-      { h3: "2.1. Technical data and server logs" },
-      "To keep the Website secure and working properly, hosting and infrastructure providers may record technical data, for example:",
+      "Shift News primarily provides editorial content based on publicly available information. Browsing the Website does not, in itself, require registration or the submission of personal data.",
+      "Depending on the operation of the Website and the features used, we may process the following categories of data:",
+
+      { h3: "2.1. Technical Data and Server Logs" },
+      "To ensure the secure and proper operation of the Website, hosting and infrastructure providers may record technical information, such as:",
       [
         "IP address;",
-        "time of access;",
-        "the address of the page or resource requested;",
+        "date and time of access;",
+        "the address of the page or resource accessed;",
         "browser type and version;",
         "operating system;",
-        "technical details of the connection.",
+        "technical connection data.",
       ],
-      "**Purpose of processing:** ensuring the operation of the Website, troubleshooting, preventing abuse and IT security.",
-      "**Legal basis:** the controller's legitimate interest (Article 6(1)(f) GDPR).",
-      "**Retention period:** [actual retention period of server logs].",
-      { h3: "2.2. Contacting us" },
-      "If you contact us by email or through a contact form available on the Website, we may process the data necessary to reply to your message.",
-      "Such data may include:",
-      ["name;", "email address;", "the content of the message;", "the time of contact."],
-      "**Purpose of processing:** responding to enquiries and handling your request.",
-      "**Legal basis:** the data subject's consent or, depending on the nature of the enquiry, the controller's legitimate interest or steps taken prior to entering into a contract.",
-      "**Retention period:** [retention period] after the enquiry is closed, unless the law requires longer retention.",
-      { h3: "2.3. Newsletter and electronic notifications" },
-      "If Shift News offers subscription to a newsletter or regular electronic notifications, we may process the email address provided during subscription and the related consent data.",
-      "**Purpose of processing:** keeping in touch with news, updates and service-related information.",
-      "**Legal basis:** the data subject's voluntary consent.",
-      "Consent may be withdrawn at any time using the unsubscribe option in our emails or by sending a message to the controller.",
-      { h3: "2.4. User accounts and subscriptions" },
-      "If Shift News later introduces registration, subscription or paid-content features, we will provide separate, detailed information on the processing of the personal data required for them.",
-      "This may include user account data, subscription status, billing data and transaction data handled by the payment provider.",
-      "The specific purposes, legal bases, retention periods and service providers will be specified before the relevant feature is introduced.",
+      "**Purpose of processing:** ensuring the secure and proper operation of the Website, identifying technical errors, preventing misuse, and maintaining information security.",
+      "**Legal basis:** the legitimate interests of the data controller (Article 6(1)(f) GDPR). These legitimate interests include ensuring the secure operation of the service and preventing abuse.",
+      "**Retention period:** [actual server log retention period, based on the settings of the hosting and infrastructure providers].",
+
+      { h3: "2.2. Local Storage" },
+      "The Website uses the Local Storage functionality of the user's browser to store certain information locally in order to improve the user experience and support the convenient use of its features.",
+      "This may include the following information stored on the user's device:",
+      [
+        "identifiers of articles marked as read;",
+        "the current playback position of audio content, to support pausing and resuming playback.",
+      ],
+      "This information is stored locally in the user's browser and is used to provide the relevant features. It is not automatically transmitted to the data controller's server.",
+      "**Purpose of processing:** remembering which articles have been read and enabling audio playback to resume from the point where it was interrupted.",
+      "**Data processed:** article identifiers and audio playback positions.",
+      "**Storage location:** the Local Storage of the user's own browser.",
+      "**Retention period:** the data remains in the browser's local storage until the user deletes it or it is deleted or overwritten through the operation of the Website. The data can also be removed by clearing the browser's stored data.",
+
+      { h3: "2.3. Contacting Us" },
+      "If you contact us by email or through a contact form available on the Website, we may process the information necessary to respond to your inquiry.",
+      "Such information may include:",
+      [
+        "name;",
+        "email address;",
+        "content of the message;",
+        "date and time of contact.",
+      ],
+      "**Purpose of processing:** responding to inquiries and handling related requests.",
+      "**Legal basis:** the data subject's consent or, depending on the nature of the inquiry, the legitimate interests of the data controller or taking steps prior to entering into a contract.",
+      "**Retention period:** [retention period] from the closure of the inquiry, unless a longer retention period is required by law.",
     ],
   },
   {
     h: "3. Cookies and Similar Technologies",
     blocks: [
-      "We may use cookies and similar technologies that are necessary for the operation of the Website.",
-      "Their purposes may include:",
-      [
-        "ensuring the basic functioning of the Website;",
-        "remembering language preferences;",
-        "maintaining the user session;",
-        "supporting secure operation.",
-      ],
-      "If the Website also uses statistical or marketing cookies, we will ask for prior consent to their use where required by law.",
-      "Cookie settings can also be managed in your browser.",
-      "**List and retention period of the cookies actually used:** [to be completed based on a technical review of the Website].",
+      "The Website may use cookies and other local storage technologies as part of its operation.",
+      "The Website currently uses Local Storage to remember which articles have been read and to store audio playback positions. These features support the user experience and the convenient use of the requested services.",
+      "Cookies and Local Storage are technically different technologies; however, both may be relevant under applicable electronic communications privacy regulations.",
+      "If the Website introduces statistical or marketing cookies, or similar technologies, that require prior consent under applicable law, the data controller will provide appropriate information and obtain consent before such data collection begins.",
+      "Cookies and locally stored data can be managed or deleted through the settings of the user's browser.",
+      "**The actual list of cookies and similar technologies used, their purposes, and their retention periods must be finalized based on a technical review of the Website.**",
     ],
   },
   {
-    h: "4. Processors and Third-Party Service Providers",
+    h: "4. Data Processors and Third-Party Service Providers",
     blocks: [
-      "We may use external technology providers to operate the Website.",
-      "In the project's current technology environment, such services may include:",
+      "The operation of the Website and its related backend systems may involve the use of external technology service providers.",
+      "The Website's current technology environment may involve the following services:",
       [
-        "**Oracle Cloud Infrastructure:** server infrastructure and back-end operation.",
-        "**Google Firebase / Google Cloud:** storage of application data and related cloud services.",
-        "**[Other provider]:** [service and data processing role].",
+        "**Oracle Cloud Infrastructure:** cloud infrastructure used to operate the backend system and automation infrastructure.",
+        "**Google Firebase / Google Cloud:** storage of application data, database management, and related cloud services.",
+        "**OpenRouter:** a service used to access artificial intelligence models, which may be involved in content processing workflows.",
+        "**Other AI and TTS providers:** services used for AI-based content processing and audio generation, depending on the services actually used and the related data flows.",
+        "**Frontend hosting provider:** [name of the actual provider and description of the service].",
       ],
-      "Where they act as processors, providers may process data on the controller's instructions and only to the extent necessary to provide the service.",
-      "The specific providers, processor roles, processing locations and any transfers to third countries must be determined on the basis of the actual provider contracts and settings.",
+      "Where these providers act as data processors, they may process personal data only to the extent necessary to provide their services and in accordance with the data controller's instructions.",
+      "Certain providers may also act as independent data controllers. The precise role of each provider, the categories of data processed, the locations of data processing, and any transfers to third countries must be determined based on the actual service terms and configurations.",
     ],
   },
   {
     h: "5. Data Transfers",
     blocks: [
-      "We transfer personal data to third parties only on an appropriate legal basis, to the extent necessary to operate the service, or where required by law.",
-      "If data is transferred to a country outside the European Economic Area, the safeguards set out in Chapter V of the GDPR apply to the transfer.",
+      "Personal data is transferred to third parties only where there is an appropriate legal basis, to the extent necessary for the operation of the service, or where required by law.",
+      "External service providers engaged in operating the Website may process data necessary to provide their services.",
+      "Where personal data is transferred to a country outside the European Economic Area, the safeguards set out in Chapter V of the GDPR shall apply.",
     ],
   },
   {
-    h: "6. Your Rights as a Data Subject",
+    h: "6. Rights of Data Subjects",
     blocks: [
       "As a data subject, you have the right to:",
       [
         "request information about the processing of your personal data;",
-        "request access to the data we process;",
-        "request rectification of inaccurate data;",
-        "request erasure of data where the legal conditions are met;",
-        "request restriction of processing;",
+        "request access to your personal data;",
+        "request the rectification of inaccurate personal data;",
+        "request the erasure of your personal data where the legal conditions are met;",
+        "request the restriction of processing;",
         "object to processing based on legitimate interests;",
         "withdraw consent where processing is based on consent;",
-        "exercise the right to data portability where the conditions are met.",
+        "exercise your right to data portability where the applicable conditions are met.",
       ],
-      "You can send your request to the following email address:",
-      "**[privacy contact email address]**",
-      "We handle requests within the time limit set out in the GDPR.",
+      "You may submit your request using the following email address:",
+      "**info@qrmb.hu**",
+      "Requests will be handled within the time limits prescribed by the GDPR.",
     ],
   },
   {
-    h: "7. Legal Remedies",
+    h: "7. Right to Lodge a Complaint and Seek Legal Remedies",
     blocks: [
-      "If you believe that the processing of your personal data infringes applicable law, you may first contact the controller.",
-      "You may lodge a complaint with the supervisory authority:",
-      "**National Authority for Data Protection and Freedom of Information (NAIH)**",
+      "If you believe that the processing of your personal data violates applicable data protection laws, you may first contact the data controller.",
+      "You also have the right to lodge a complaint with the supervisory authority:",
+      "**Hungarian National Authority for Data Protection and Freedom of Information (NAIH)**",
       {
         kv: [
           ["Address", "1055 Budapest, Falk Miksa utca 9–11., Hungary"],
           ["Website", "https://www.naih.hu"],
-          ["Email", "ugyfelszolgalat@naih.hu"],
+          ["E-mail", "ugyfelszolgalat@naih.hu"],
         ],
       },
-      "You also have the right to bring proceedings before a court in accordance with applicable law.",
+      "You also have the right to seek a judicial remedy in accordance with applicable law.",
     ],
   },
   {
-    h: "8. Changes to This Notice",
+    h: "8. Changes to This Privacy Policy",
     blocks: [
-      "We reserve the right to amend this notice, in particular if the Website's features, technical background or the relevant legislation change.",
-      "The version currently in force is available on the Website.",
+      "We reserve the right to amend this Privacy Policy, particularly if the features of the Website, its technical infrastructure, or applicable legislation change.",
+      "The currently applicable version of this Privacy Policy is available on the Website.",
     ],
   },
 ];
 
+//---------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------
 const imprintHu = [
   {
     h: "A weboldal üzemeltetője",
     blocks: [
       {
         kv: [
-          ["Név / cégnév", "[üzemeltető teljes neve]"],
-          ["Székhely", "[székhely]"],
-          ["Levelezési cím", "[ha eltér]"],
-          ["E-mail", "[kapcsolattartási e-mail-cím]"],
+          ["Név", "[Busa Balázs]"],
+          ["Vállalkozási forma", "[Egyéni vállalkozó]"],
+          ["E-mail", "[info@qrmb.hu]"],
           ["Weboldal", "[weboldal címe]"],
         ],
       },
     ],
   },
   {
-    h: "Vállalkozási adatok",
+    h: "Egyéni vállalkozói adatok",
     blocks: [
       {
         kv: [
-          ["Cégjegyzékszám / nyilvántartási szám", "[adat]"],
-          ["Adószám", "[adat]"],
-          ["Nyilvántartó hatóság / bíróság", "[adat]"],
-          ["Képviselő", "[név]"],
+          ["Nyilvántartási szám", "[60367266]"],
+          ["Adószám", "[91002169-1-43]"],
+          ["Nyilvántartó hatóság", "[Nemzeti Adó- és Vámhivatal (NAV)]"],
         ],
       },
     ],
@@ -587,10 +620,9 @@ const imprintEn = [
     blocks: [
       {
         kv: [
-          ["Name / Company name", "[full legal name]"],
-          ["Registered office", "[registered address]"],
-          ["Postal address", "[if different]"],
-          ["Email", "[contact email]"],
+          ["Name", "[ Balazs Busa ]"],
+          ["Business form", "[Sole proprietor]"],
+          ["Email", "[info@qrmb.hu]"],
           ["Website", "[website URL]"],
         ],
       },
@@ -601,10 +633,9 @@ const imprintEn = [
     blocks: [
       {
         kv: [
-          ["Company registration number", "[number]"],
-          ["Tax number", "[number]"],
-          ["Registering authority", "[authority]"],
-          ["Legal representative", "[name]"],
+          ["Company registration number", "[60367266]"],
+          ["Tax number", "[91002169-1-43]"],
+          ["Registering authority", "[Nemzeti Adó- és Vámhivatal (NAV)]"],
         ],
       },
     ],
@@ -644,17 +675,41 @@ const imprintEn = [
 export const LEGAL_PAGES = {
   privacy: {
     meta: true,
-    hu: { title: "Adatkezelési tájékoztató", lead: "Hogyan kezeljük a személyes adataidat a Shift News használata során.", sections: privacyHu },
-    en: { title: "Privacy Policy", lead: "How we handle your personal data when you use Shift News.", sections: privacyEn },
+    hu: {
+      title: "Adatkezelési tájékoztató",
+      lead: "Hogyan kezeljük a személyes adataidat a Shift News használata során.",
+      sections: privacyHu,
+    },
+    en: {
+      title: "Privacy Policy",
+      lead: "How we handle your personal data when you use Shift News.",
+      sections: privacyEn,
+    },
   },
   terms: {
     meta: true,
-    hu: { title: "Felhasználási feltételek", lead: "A Shift News weboldal használatának szabályai.", sections: termsHu },
-    en: { title: "Terms of Use", lead: "The rules governing use of the Shift News website.", sections: termsEn },
+    hu: {
+      title: "Felhasználási feltételek",
+      lead: "A Shift News weboldal használatának szabályai.",
+      sections: termsHu,
+    },
+    en: {
+      title: "Terms of Use",
+      lead: "The rules governing use of the Shift News website.",
+      sections: termsEn,
+    },
   },
   imprint: {
     meta: false,
-    hu: { title: "Impresszum", lead: "Az üzemeltető és a szolgáltatás adatai.", sections: imprintHu },
-    en: { title: "Imprint", lead: "Information about the operator and the service.", sections: imprintEn },
+    hu: {
+      title: "Impresszum",
+      lead: "Az üzemeltető és a szolgáltatás adatai.",
+      sections: imprintHu,
+    },
+    en: {
+      title: "Imprint",
+      lead: "Information about the operator and the service.",
+      sections: imprintEn,
+    },
   },
 };
