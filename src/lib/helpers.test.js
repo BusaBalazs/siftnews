@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Timestamp } from "firebase/firestore";
-import { feedTabForCategory, filterFeedArticles, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge, relativeTime } from "./helpers.js";
+import { deriveSources, feedTabForCategory, filterFeedArticles, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge, relativeTime } from "./helpers.js";
 
 test("feed filters combine category and reading status without changing article order", () => {
   const articles = [
@@ -32,6 +32,36 @@ test("category selection falls back to all news only when the selected tab has n
   assert.equal(feedTabForCategory(articles, "Science", "read", readIds), "all");
   assert.equal(feedTabForCategory(articles, "Science", "all", readIds), "all");
   assert.equal(feedTabForCategory(articles, "all", "read", new Set()), "read");
+  assert.equal(feedTabForCategory(articles, "Science", "sources", readIds), "sources");
+});
+
+test("source filtering uses available site names and combines with category regardless of read status", () => {
+  const articles = [
+    { id: "bbc-read", category: "Politics", siteName: " BBC ", publishedAt: "2026-12-07T10:00:00Z" },
+    { id: "index", category: "Politics", siteName: "Index", publishedAt: "2026-12-07T10:00:00Z" },
+    { id: "bbc-old", category: "Politics", siteName: "BBC", publishedAt: "2026-11-27T12:00:00Z" },
+    { id: "bbc-science", category: "Science", siteName: "BBC" },
+    { id: "unknown", category: "Politics" },
+    { id: "blank", category: "Politics", siteName: "  " },
+  ];
+  const readIds = new Set(["bbc-read"]);
+  const ids = (category, tab, source) =>
+    filterFeedArticles(articles, category, tab, readIds, source).map((article) => article.id);
+  assert.deepEqual(deriveSources(articles), ["BBC", "Index"]);
+  assert.deepEqual(ids("Politics", "sources", "BBC"), ["bbc-read", "bbc-old"]);
+  assert.deepEqual(ids("Science", "sources", "Index"), []);
+  assert.deepEqual(ids("Politics", "sources", ""), ["bbc-read", "index", "bbc-old", "unknown", "blank"]);
+  assert.deepEqual(ids("Politics", "read", "Index"), ["bbc-read"]);
+
+  const filtered = filterFeedArticles(articles, "Politics", "sources", readIds, "BBC");
+  const first = paginateArticlesByAge(filtered, 3, false, Date.parse("2026-12-07T12:00:00Z"));
+  assert.deepEqual(first.articles.map((article) => article.id), ["bbc-read"]);
+  assert.equal(first.nextDays, 12);
+  assert.deepEqual(
+    paginateArticlesByAge(filtered, first.nextDays, first.nextIncludesUndated, Date.parse("2026-12-07T12:00:00Z"))
+      .articles.map((article) => article.id),
+    ["bbc-read", "bbc-old"],
+  );
 });
 
 test("feed pagination finds older matches without unrelated articles creating extra pages", () => {

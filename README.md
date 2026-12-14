@@ -88,8 +88,8 @@ Firebase Storage; the download link is stored on the story document:
 - The card and article modal play `audio[currentUiLanguage]` using the same
   playback position. Opening or closing the modal does not interrupt playback.
   The modal player stays visible at the bottom while the article scrolls.
-  Switching HU/EN stops playback and loads the other file. Missing or non-ready
-  audio has no player.
+  Switching feed tabs or HU/EN stops playback; switching languages loads the
+  other file. Missing or non-ready audio has no player.
 - Audio metadata is requested on load (`preload="metadata"`) to show duration
   before playback. Browsers and servers may transfer more than metadata.
 - Only one article plays at a time; volume / mute are shared by all players and
@@ -98,14 +98,18 @@ Firebase Storage; the download link is stored on the story document:
   of actual listening. Seeking and paused or buffering time do not count.
   Its read marker appears immediately; it moves between feed filters on the
   next tab change or page load.
-- The sequential player appears on the latest-news tab and plays unread stories
-  with ready audio in the selected language, newest first, independently of
-  "More news". Its counter shows read and total stories.
+- The sequential player appears on the latest-news and sources tabs and plays
+  unread stories with ready audio in the selected language, newest first,
+  independently of category and "More news". On the sources tab, its queue and
+  counter include only the selected source (or all sources if none is selected).
+  Read status is shared across tabs, and each counter shows read and total
+  stories in its scope, including stories without audio.
   Stories marked read are removed from the queue when changing feed tabs or
-  reloading, matching the feed. Opening a story pauses sequential playback.
+  sources, or reloading, matching the feed. Opening a story pauses sequential playback.
   Changing tabs stops the player. Changing tabs or reloading resets the saved
-  per-language position in `localStorage` to the newest playable unread story;
-  playback starts when the user presses play.
+  latest-news per-language position in `localStorage` to the newest playable
+  unread story; source-specific playback does not overwrite that position.
+  Changing sources also stops playback. Playback starts when the user presses play.
   The player docks while scrolling past the hero, below the desktop header or
   at the top on smaller screens.
 
@@ -122,6 +126,9 @@ Firebase Storage; the download link is stored on the story document:
   unread stories, with separate read and all-news filters. Selecting a category
   with no stories in the current read/unread filter switches to all news;
   older matching stories remain accessible through "More news".
+- The arrow beside the sources tab opens a list of sources from the loaded
+  stories. Selecting one filters read and unread stories by `siteName`,
+  combined with the selected category.
 - Article photos are not displayed. The desktop hero uses an SN lettermark, with
   Playfair Display headlines and DM Sans navigation and body text.
 - **Featured rail**: a sticky right-hand sidebar (desktop, ≥`lg`) with the

@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState, useEffect, useRef } from "react";
-import { ArrowUp, BookOpenCheck, LayoutGrid, Newspaper } from "lucide-react";
+import { ArrowUp, BookOpenCheck, ChevronRight, LayoutGrid, Newspaper, Radio } from "lucide-react";
 import Header from "./components/Header";
 import HeroCarousel from "./components/HeroCarousel";
 import ArticleCard from "./components/ArticleCard";
@@ -12,9 +12,9 @@ import EmptyState from "./components/EmptyState";
 import LegalPage from "./components/LegalPage";
 import { STRINGS } from "./i18n/strings";
 import { useArticles } from "./hooks/useArticles";
-import { feedTabForCategory, filterFeedArticles, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge } from "./lib/helpers";
+import { deriveSources, feedTabForCategory, filterFeedArticles, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge } from "./lib/helpers";
 import { stopPlayback } from "./lib/audioManager";
-import { markArticleRead, useReadArticles } from "./lib/readArticles";
+import { getReadArticles, markArticleRead, useReadArticles } from "./lib/readArticles";
 import { resetSequenceProgress } from "./lib/newsSequence";
 
 // Default theme follows the OS/browser color-scheme preference; the
@@ -37,6 +37,8 @@ export default function App() {
   const [lang, setLang] = useState("hu");
   const [category, setCategory] = useState("all");
   const [feedTab, setFeedTab] = useState("unread");
+  const [source, setSource] = useState("");
+  const [sourceMenuOpen, setSourceMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState(() => window.history.state?.siftNewsArticleId ?? null);
   const [scrollPct, setScrollPct] = useState(0);
   const [themeTouched, setThemeTouched] = useState(false);
@@ -111,9 +113,12 @@ export default function App() {
   }, [active, feedReadIds]);
 
   const changeFeedTab = (nextTab) => {
+    if (nextTab !== "sources") setSourceMenuOpen(false);
     if (nextTab === feedTab) return;
-    resetSequenceProgress(articles, lang, readIds);
-    setFeedReadIds(readIds);
+    stopPlayback();
+    const updatedReadIds = getReadArticles();
+    resetSequenceProgress(articles, lang, updatedReadIds);
+    setFeedReadIds(updatedReadIds);
     setFeedTab(nextTab);
   };
 
@@ -146,14 +151,19 @@ export default function App() {
     [articles],
   );
 
+  const sources = useMemo(() => deriveSources(articles), [articles]);
+  const sourceArticles = useMemo(
+    () => filterFeedArticles(articles, "all", "sources", feedReadIds, source),
+    [articles, feedReadIds, source],
+  );
   const feedPagination = useMemo(
     () => paginateArticlesByAge(
-      filterFeedArticles(articles, category, feedTab, feedReadIds),
+      filterFeedArticles(articles, category, feedTab, feedReadIds, source),
       articleWindow.days,
       articleWindow.includeUndated,
       paginationNow,
     ),
-    [articles, category, feedTab, feedReadIds, articleWindow, paginationNow],
+    [articles, category, feedTab, feedReadIds, source, articleWindow, paginationNow],
   );
   const feedGroups = useMemo(() => groupArticlesByAge(feedPagination.articles), [feedPagination.articles]);
 
@@ -225,12 +235,35 @@ export default function App() {
   }, [headerDocked, headerShown]);
 
   useEffect(() => {
-    const from = heroPassed ? inlineTabsRef.current : sideTabsRef.current;
-    const to = heroPassed ? sideTabsRef.current : inlineTabsRef.current;
+    const sideVisible = heroPassed || isMobile;
+    const from = sideVisible ? inlineTabsRef.current : sideTabsRef.current;
+    const to = sideVisible ? sideTabsRef.current : inlineTabsRef.current;
     if (!from?.contains(document.activeElement)) return;
     const tab = document.activeElement.dataset.feedTab;
-    to?.querySelector(`[data-feed-tab="${tab}"]`)?.focus({ preventScroll: true });
-  }, [heroPassed]);
+    const selector = tab ? `[data-feed-tab="${tab}"]` : "[data-source-toggle]";
+    to?.querySelector(selector)?.focus({ preventScroll: true });
+  }, [heroPassed, isMobile]);
+
+  useEffect(() => {
+    if (!sourceMenuOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (!inlineTabsRef.current?.contains(event.target) && !sideTabsRef.current?.contains(event.target)) {
+        setSourceMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      setSourceMenuOpen(false);
+      const visibleTabs = heroPassed || isMobile ? sideTabsRef.current : inlineTabsRef.current;
+      visibleTabs?.querySelector("[data-source-toggle]")?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [sourceMenuOpen, heroPassed, isMobile]);
 
   const renderFeedTabs = (side = false) => {
     const hidden = side ? !heroPassed && !isMobile : heroPassed || isMobile;
@@ -246,31 +279,84 @@ export default function App() {
           ["unread", t.trending, Newspaper],
           ["read", t.readTab, BookOpenCheck],
           ["all", t.allNews, LayoutGrid],
-        ].map(([tab, label, Icon]) => (
-          <button
-            key={tab}
-            data-feed-tab={tab}
-            className={[
-              feedTab === tab ? "is-active" : "",
-              tab === "read" && readAnimation.sequence
-                ? `feed-tab-pulse-${readAnimation.sequence % 2}`
-                : "",
-            ].filter(Boolean).join(" ")}
-            aria-label={label}
-            aria-pressed={feedTab === tab}
-            tabIndex={hidden ? -1 : undefined}
-            title={side ? label : undefined}
-            onClick={() => changeFeedTab(tab)}
-          >
-            {side ? <Icon size={20} aria-hidden="true" /> : label}
-            {side && <span className="feed-tab-caption" aria-hidden="true">{label}</span>}
-            {tab === "read" && readAnimation.sequence > 0 && (
-              <span key={readAnimation.sequence} className="feed-tab-increment" aria-hidden="true">
-                +{readAnimation.count}
-              </span>
-            )}
-          </button>
-        ))}
+          ["sources", t.sourcesTab, Radio],
+        ].map(([tab, label, Icon]) => {
+          const accessibleLabel = tab === "sources" && source ? `${label}: ${source}` : label;
+          const button = (
+            <button
+              type="button"
+              data-feed-tab={tab}
+              className={[
+                feedTab === tab ? "is-active" : "",
+                tab === "read" && readAnimation.sequence
+                  ? `feed-tab-pulse-${readAnimation.sequence % 2}`
+                  : "",
+              ].filter(Boolean).join(" ")}
+              aria-label={accessibleLabel}
+              aria-pressed={feedTab === tab}
+              tabIndex={hidden ? -1 : undefined}
+              title={side ? accessibleLabel : undefined}
+              onClick={() => changeFeedTab(tab)}
+            >
+              {side ? <Icon size={20} aria-hidden="true" /> : accessibleLabel}
+              {side && <span className="feed-tab-caption" aria-hidden="true">{label}</span>}
+              {tab === "read" && readAnimation.sequence > 0 && (
+                <span key={readAnimation.sequence} className="feed-tab-increment" aria-hidden="true">
+                  +{readAnimation.count}
+                </span>
+              )}
+            </button>
+          );
+          if (tab !== "sources") return <React.Fragment key={tab}>{button}</React.Fragment>;
+          const menuId = `source-menu-${side ? "side" : "inline"}`;
+          return (
+            <div className="source-tabs" key={tab}>
+              {button}
+              <button
+                type="button"
+                className="source-toggle"
+                data-source-toggle
+                aria-label={t.sourceFilter}
+                aria-expanded={!hidden && sourceMenuOpen}
+                aria-controls={menuId}
+                tabIndex={hidden ? -1 : undefined}
+                onClick={() => {
+                  if (!sourceMenuOpen) changeFeedTab("sources");
+                  setSourceMenuOpen((open) => !open);
+                }}
+              >
+                <ChevronRight className={sourceMenuOpen ? "is-open" : ""} size={16} aria-hidden="true" />
+              </button>
+              <div id={menuId} className="source-menu" role="group" aria-label={t.sourceFilter} hidden={hidden || !sourceMenuOpen}>
+                {[
+                  ["", t.allSources],
+                  ...(source && !sources.includes(source) ? [[source, source]] : []),
+                  ...sources.map((name) => [name, name]),
+                ].map(([value, name]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    className={source === value ? "is-selected" : ""}
+                    aria-pressed={source === value}
+                    tabIndex={hidden || !sourceMenuOpen ? -1 : undefined}
+                    onClick={(event) => {
+                      if (source !== value) {
+                        stopPlayback();
+                        setFeedReadIds(getReadArticles());
+                        setSource(value);
+                      }
+                      changeFeedTab("sources");
+                      setSourceMenuOpen(false);
+                      event.currentTarget.closest(".source-tabs")?.querySelector("[data-source-toggle]")?.focus();
+                    }}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
     );
   };
@@ -368,12 +454,13 @@ export default function App() {
                   </button>
                 </div>
                 <div className="feed-content">
-                  {feedTab === "unread" && <NewsSequencePlayer
-                    key={lang}
-                    articles={articles}
+                  {(feedTab === "unread" || feedTab === "sources") && <NewsSequencePlayer
+                    key={JSON.stringify([feedTab, lang, feedTab === "sources" ? source : ""])}
+                    articles={feedTab === "sources" ? sourceArticles : articles}
                     lang={lang}
                     readIds={readIds}
                     feedReadIds={feedReadIds}
+                    persistProgress={feedTab === "unread"}
                     articleOpen={Boolean(active)}
                     dock={heroPassed || showMobileScrollTop}
                     headerHeight={headerHeight}
@@ -383,7 +470,7 @@ export default function App() {
                   )}
                   {feedGroups.map((group) => {
                     const heading = group.days === 0
-                      ? { unread: t.trending, read: t.readTab, all: t.allNews }[feedTab]
+                      ? { unread: t.trending, read: t.readTab, all: t.allNews, sources: t.sourcesTab }[feedTab]
                       : t.daysAgo(group.days);
                     return (
                       <React.Fragment key={group.days}>

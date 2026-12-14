@@ -69,15 +69,22 @@ export function deriveCategories(articles) {
   );
 }
 
-export function filterFeedArticles(articles, category, tab, readIds) {
+export function deriveSources(articles) {
+  return [...new Set(articles.map((article) =>
+    typeof article.siteName === "string" ? article.siteName.trim() : ""
+  ).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+export function filterFeedArticles(articles, category, tab, readIds, source = "") {
   return articles.filter((article) =>
     (category === "all" || article.category === category) &&
-    (tab === "all" || readIds.has(article.id) === (tab === "read"))
+    (tab === "all" || tab === "sources" || readIds.has(article.id) === (tab === "read")) &&
+    (tab !== "sources" || !source || (typeof article.siteName === "string" && article.siteName.trim() === source))
   );
 }
 
 export function feedTabForCategory(articles, category, tab, readIds) {
-  if (category !== "all" && tab !== "all" &&
+  if (category !== "all" && (tab === "unread" || tab === "read") &&
       filterFeedArticles(articles, category, tab, readIds).length === 0) {
     return "all";
   }

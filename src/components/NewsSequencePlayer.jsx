@@ -4,7 +4,7 @@ import { STRINGS } from "../i18n/strings";
 import { getAudioUrl } from "../lib/helpers";
 import { restoreSequence, saveSequenceProgress, sequenceArticles } from "../lib/newsSequence";
 
-export default function NewsSequencePlayer({ articles, lang, readIds, feedReadIds, articleOpen, dock, headerHeight }) {
+export default function NewsSequencePlayer({ articles, lang, readIds, feedReadIds, articleOpen, dock, headerHeight, persistProgress = true }) {
   const allArticles = useMemo(() => sequenceArticles(articles, lang), [articles, lang]);
   const queue = useMemo(() => allArticles.filter((article) => !feedReadIds.has(article.id)), [allArticles, feedReadIds]);
   const totalCount = articles.filter((article) => article.id != null).length;
@@ -45,14 +45,14 @@ export default function NewsSequencePlayer({ articles, lang, readIds, feedReadId
         setProgress(restored);
         setAutoStart(false);
       }
-      saveSequenceProgress(lang, { currentId: restored.currentId ?? null });
+      if (persistProgress) saveSequenceProgress(lang, { currentId: restored.currentId ?? null });
     }
-  }, [queue, currentRemoved, restored.currentId, lang]);
+  }, [queue, currentRemoved, restored.currentId, lang, persistProgress]);
 
   const save = (next, start) => {
     setAutoStart(start);
     setProgress(next);
-    saveSequenceProgress(lang, next);
+    if (persistProgress) saveSequenceProgress(lang, next);
   };
 
   const step = (direction, start) => {

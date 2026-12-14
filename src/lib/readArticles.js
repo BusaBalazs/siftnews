@@ -23,7 +23,11 @@ function subscribe(listener) {
 }
 
 export function useReadArticles() {
-  return useSyncExternalStore(subscribe, () => readIds, () => readIds);
+  return useSyncExternalStore(subscribe, getReadArticles, getReadArticles);
+}
+
+export function getReadArticles() {
+  return readIds;
 }
 
 export function isArticleRead(id) {
