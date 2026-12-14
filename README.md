@@ -50,6 +50,8 @@ The browser still downloads the full collection because publication dates use
 different formats. Initially only the last 72 hours are displayed; "More news"
 reveals older articles in three-day windows, skipping empty windows. Articles
 without a usable date are available after the dated articles.
+When a selected source has no articles in the visible period, the feed
+automatically advances to its first non-empty window.
 
 There is no mock/dummy data — the app always reads from `stories`:
 

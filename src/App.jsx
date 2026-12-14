@@ -162,6 +162,7 @@ export default function App() {
       articleWindow.days,
       articleWindow.includeUndated,
       paginationNow,
+      feedTab === "sources" && source !== "",
     ),
     [articles, category, feedTab, feedReadIds, source, articleWindow, paginationNow],
   );

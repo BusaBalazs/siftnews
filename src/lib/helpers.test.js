@@ -91,6 +91,36 @@ test("feed pagination finds older matches without unrelated articles creating ex
   );
 });
 
+test("source pagination automatically finds the first non-empty window", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const articles = [
+    { id: "other-recent", siteName: "Index", category: "Politics", publishedAt: "2026-12-07T10:00:00Z" },
+    { id: "bbc-old", siteName: "BBC", category: "Politics", publishedAt: "2026-11-27T12:00:00Z" },
+    { id: "bbc-older", siteName: "BBC", category: "Politics", publishedAt: "2026-11-20T12:00:00Z" },
+    { id: "bbc-other-category", siteName: "BBC", category: "Science", publishedAt: "2026-12-07T10:00:00Z" },
+    { id: "bbc-undated", siteName: "BBC", category: "Politics", publishedAt: null },
+  ];
+  const filtered = filterFeedArticles(articles, "Politics", "sources", new Set(), "BBC");
+  const first = paginateArticlesByAge(filtered, 3, false, now, true);
+  assert.deepEqual(first.articles.map((article) => article.id), ["bbc-old"]);
+  assert.equal(first.hasMore, true);
+  assert.equal(first.nextDays, 18);
+  const second = paginateArticlesByAge(filtered, first.nextDays, first.nextIncludesUndated, now, true);
+  assert.deepEqual(second.articles.map((article) => article.id), ["bbc-old", "bbc-older"]);
+  const last = paginateArticlesByAge(filtered, second.nextDays, second.nextIncludesUndated, now, true);
+  assert.deepEqual(last.articles.map((article) => article.id), ["bbc-old", "bbc-older", "bbc-undated"]);
+  assert.equal(last.hasMore, false);
+
+  const undatedOnly = paginateArticlesByAge([articles[4]], 3, false, now, true);
+  assert.deepEqual(undatedOnly.articles.map((article) => article.id), ["bbc-undated"]);
+  assert.equal(undatedOnly.hasMore, false);
+  assert.deepEqual(paginateArticlesByAge([], 3, false, now, true).articles, []);
+  assert.deepEqual(paginateArticlesByAge(filtered, 3, false, now).articles, []);
+  const recent = paginateArticlesByAge([articles[0], articles[1]], 3, false, now, true);
+  assert.deepEqual(recent.articles.map((article) => article.id), ["other-recent"]);
+  assert.equal(recent.hasMore, true);
+});
+
 test("relative time accepts Firestore timestamps and formatted dates without changing ISO dates", () => {
   const originalNow = Date.now;
   Date.now = () => Date.parse("2026-11-16T22:31:44Z");

@@ -101,7 +101,7 @@ function ageInDays(article, now = Date.now()) {
 }
 
 // Show three-day windows, skipping empty windows; undated articles come last.
-export function paginateArticlesByAge(articles, visibleDays, includeUndated, now) {
+export function paginateArticlesByAge(articles, visibleDays, includeUndated, now, showFirstAvailable = false) {
   const visible = [];
   const undated = [];
   let nextAge = null;
@@ -111,12 +111,16 @@ export function paginateArticlesByAge(articles, visibleDays, includeUndated, now
     else if (age < visibleDays) visible.push(article);
     else if (nextAge === null || age < nextAge) nextAge = age;
   }
-  return {
+  const page = {
     articles: includeUndated ? [...visible, ...undated] : visible,
     hasMore: nextAge !== null || (!includeUndated && undated.length > 0),
     nextDays: nextAge === null ? visibleDays : (Math.floor(nextAge / 3) + 1) * 3,
     nextIncludesUndated: includeUndated || nextAge === null,
   };
+  if (showFirstAvailable && page.articles.length === 0 && page.hasMore) {
+    return paginateArticlesByAge(articles, page.nextDays, page.nextIncludesUndated, now);
+  }
+  return page;
 }
 
 // Newest-first articles split into groups by age in days (0 = less than a day
