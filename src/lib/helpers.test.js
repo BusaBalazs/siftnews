@@ -1,7 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Timestamp } from "firebase/firestore";
-import { deriveSources, feedTabForCategory, filterFeedArticles, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge, relativeTime } from "./helpers.js";
+import { deriveSources, filterFeedArticles, getArticleSummary, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge, relativeTime } from "./helpers.js";
+
+test("article summaries preserve legacy excerpts and use what happened when excerpts are absent", () => {
+  const legacy = {
+    hu: { excerpt: "Régi összefoglaló", what_happened: "Régi részletek" },
+    en: { excerpt: "Old summary", what_happened: "Old details" },
+  };
+  const current = {
+    hu: { what_happened: "Új részletek" },
+    en: { excerpt: "", what_happened: "New details" },
+  };
+  assert.equal(getArticleSummary(legacy, "hu"), "Régi összefoglaló");
+  assert.equal(getArticleSummary(legacy, "en"), "Old summary");
+  assert.equal(getArticleSummary(current, "hu"), "Új részletek");
+  assert.equal(getArticleSummary(current, "en"), "New details");
+});
 
 test("feed filters combine category and reading status without changing article order", () => {
   const articles = [
@@ -13,26 +28,11 @@ test("feed filters combine category and reading status without changing article 
   const ids = (category, tab) => filterFeedArticles(articles, category, tab, readIds).map((article) => article.id);
   assert.deepEqual(ids("all", "unread"), ["two", "three"]);
   assert.deepEqual(ids("all", "read"), ["one"]);
-  assert.deepEqual(ids("all", "all"), ["one", "two", "three"]);
   assert.deepEqual(ids("Politics", "unread"), ["three"]);
   assert.deepEqual(ids("Science", "read"), []);
   readIds.add("three");
   assert.deepEqual(ids("Politics", "unread"), []);
   assert.deepEqual(ids("Politics", "read"), ["one", "three"]);
-});
-
-test("category selection falls back to all news only when the selected tab has no matching articles", () => {
-  const articles = [
-    { id: "read", category: "Politics", publishedAt: "2020-01-01" },
-    { id: "unread", category: "Science" },
-  ];
-  const readIds = new Set(["read"]);
-  assert.equal(feedTabForCategory(articles, "Politics", "read", readIds), "read");
-  assert.equal(feedTabForCategory(articles, "Politics", "unread", readIds), "all");
-  assert.equal(feedTabForCategory(articles, "Science", "read", readIds), "all");
-  assert.equal(feedTabForCategory(articles, "Science", "all", readIds), "all");
-  assert.equal(feedTabForCategory(articles, "all", "read", new Set()), "read");
-  assert.equal(feedTabForCategory(articles, "Science", "sources", readIds), "sources");
 });
 
 test("source filtering uses available site names and combines with category regardless of read status", () => {

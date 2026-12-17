@@ -1,5 +1,9 @@
 import { CATEGORY_LABELS } from "../i18n/strings.js";
 
+export function getArticleSummary(article, lang) {
+  return article[lang].excerpt || article[lang].what_happened;
+}
+
 function parsePublishedAt(value) {
   if (value && typeof value.toDate === "function") return value.toDate();
 
@@ -78,17 +82,9 @@ export function deriveSources(articles) {
 export function filterFeedArticles(articles, category, tab, readIds, source = "") {
   return articles.filter((article) =>
     (category === "all" || article.category === category) &&
-    (tab === "all" || tab === "sources" || readIds.has(article.id) === (tab === "read")) &&
+    (tab === "sources" || readIds.has(article.id) === (tab === "read")) &&
     (tab !== "sources" || !source || (typeof article.siteName === "string" && article.siteName.trim() === source))
   );
-}
-
-export function feedTabForCategory(articles, category, tab, readIds) {
-  if (category !== "all" && (tab === "unread" || tab === "read") &&
-      filterFeedArticles(articles, category, tab, readIds).length === 0) {
-    return "all";
-  }
-  return tab;
 }
 
 // Whole days since publication, matching the bucketing used by relativeTime().

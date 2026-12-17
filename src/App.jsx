@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState, useEffect, useRef } from "react";
-import { ArrowUp, BookOpenCheck, ChevronRight, LayoutGrid, Newspaper, Radio } from "lucide-react";
+import { ArrowUp, BookOpenCheck, ChevronRight, Newspaper, Radio } from "lucide-react";
 import Header from "./components/Header";
 import HeroCarousel from "./components/HeroCarousel";
 import ArticleCard from "./components/ArticleCard";
@@ -12,7 +12,7 @@ import EmptyState from "./components/EmptyState";
 import LegalPage from "./components/LegalPage";
 import { STRINGS } from "./i18n/strings";
 import { useArticles } from "./hooks/useArticles";
-import { deriveSources, feedTabForCategory, filterFeedArticles, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge } from "./lib/helpers";
+import { deriveSources, filterFeedArticles, getFeaturedArticles, groupArticlesByAge, paginateArticlesByAge } from "./lib/helpers";
 import { stopPlayback } from "./lib/audioManager";
 import { getReadArticles, markArticleRead, useReadArticles } from "./lib/readArticles";
 import { resetSequenceProgress } from "./lib/newsSequence";
@@ -284,7 +284,6 @@ export default function App() {
         {[
           ["unread", t.trending, Newspaper],
           ["read", t.readTab, BookOpenCheck],
-          ["all", t.allNews, LayoutGrid],
           ["sources", t.sourcesTab, Radio],
         ].map(([tab, label, Icon]) => {
           const accessibleLabel = tab === "sources" && source ? `${label}: ${source}` : label;
@@ -412,8 +411,6 @@ export default function App() {
           category={category}
           setCategory={(c) => {
             setCategory(c);
-            const nextTab = feedTabForCategory(articles, c, feedTab, feedReadIds);
-            changeFeedTab(nextTab);
             showHome();
           }}
         />
@@ -476,7 +473,7 @@ export default function App() {
                   )}
                   {feedGroups.map((group) => {
                     const heading = group.days === 0
-                      ? { unread: t.trending, read: t.readTab, all: t.allNews, sources: t.sourcesTab }[feedTab]
+                      ? { unread: t.trending, read: t.readTab, sources: t.sourcesTab }[feedTab]
                       : t.daysAgo(group.days);
                     return (
                       <React.Fragment key={group.days}>

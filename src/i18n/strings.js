@@ -2,7 +2,6 @@ export const STRINGS = {
   hu: {
     trending: "Legfrissebb hírek",
     readTab: "Olvasott",
-    allNews: "Összes hír",
     sourcesTab: "Források",
     sourceFilter: "Hírforrás",
     allSources: "Összes forrás",
@@ -69,7 +68,6 @@ export const STRINGS = {
   en: {
     trending: "Latest News",
     readTab: "Read",
-    allNews: "All News",
     sourcesTab: "Sources",
     sourceFilter: "News source",
     allSources: "All sources",

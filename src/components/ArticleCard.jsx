@@ -1,7 +1,7 @@
 import React from "react";
 import AudioPlayer from "./AudioPlayer";
 import CategoryIcon, { iconKey } from "./CategoryIcon";
-import { relativeTime, categoryLabel, getAudioUrl } from "../lib/helpers";
+import { relativeTime, categoryLabel, getArticleSummary, getAudioUrl } from "../lib/helpers";
 import { STRINGS } from "../i18n/strings";
 
 export default function ArticleCard({ a, lang, onOpen, read }) {
@@ -16,7 +16,7 @@ export default function ArticleCard({ a, lang, onOpen, read }) {
       <div className="article-card-main">
         <div className="article-card-copy">
           <h3><button onClick={() => onOpen(a)}>{a[lang].title}</button></h3>
-          <p className="article-excerpt">{a[lang].excerpt}</p>
+          <p className="article-excerpt">{getArticleSummary(a, lang)}</p>
         </div>
       </div>
       {audioUrl && <AudioPlayer key={`${a.id}-${lang}`} src={audioUrl} lang={lang} articleId={a.id} />}

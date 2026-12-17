@@ -42,6 +42,11 @@ UI (`hu`, `en`, `social`, `tags`, `score`, `category`, `subCategory`,
 `src/hooks/useArticles.js` maps
 documents straight through.
 
+For each language, cards and summary copying use `excerpt` when present,
+falling back to `what_happened` for newer stories without an excerpt. The
+article modal shows `what_happened` once and retains the separate summary
+section for older stories with an excerpt.
+
 `publishedAt` may be an ISO date string, a Firestore timestamp, or an English
 date string such as `November 16, 2026 at 10:31:44 PM UTC+1`. The UTC offset
 is used when calculating relative time and ordering recent articles.
@@ -125,9 +130,8 @@ Firebase Storage; the download link is stored on the story document:
 - **Hero** shows the newest three currently displayed articles and is never
   category-filtered. The feed is newest-first and grouped by age. Selecting a
   category narrows the feed; "All" shows every category. The feed defaults to
-  unread stories, with separate read and all-news filters. Selecting a category
-  with no stories in the current read/unread filter switches to all news;
-  older matching stories remain accessible through "More news".
+  unread stories, with a separate read filter. Selecting a category keeps the
+  current feed filter; older matching stories remain accessible through "More news".
 - The arrow beside the sources tab opens a list of sources from the loaded
   stories. Selecting one filters read and unread stories by `siteName`,
   combined with the selected category.

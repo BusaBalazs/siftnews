@@ -10,7 +10,7 @@ import {
   Music2,
 } from "lucide-react";
 import AudioPlayer from "./AudioPlayer";
-import { relativeTime, categoryLabel, getAudioUrl } from "../lib/helpers";
+import { relativeTime, categoryLabel, getArticleSummary, getAudioUrl } from "../lib/helpers";
 
 const SHOW_SOCIAL_PREVIEW = false;
 
@@ -36,7 +36,7 @@ export default function ArticleModal({
   };
   
   const copySummary = () => {
-    navigator.clipboard?.writeText(a[lang].excerpt).catch(() => {});
+    navigator.clipboard?.writeText(getArticleSummary(a, lang)).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
@@ -48,7 +48,7 @@ export default function ArticleModal({
   }, [onClose]);
   
   const sections = [
-    { label: t.summary, text: a[lang].excerpt },
+    ...(a[lang].excerpt ? [{ label: t.summary, text: a[lang].excerpt }] : []),
     { label: t.whatHappened, text: a[lang].what_happened },
     { label: t.whyMatters, text: a[lang].why_it_matters },
     { label: t.whoAffected, text: a[lang].who_is_affected },

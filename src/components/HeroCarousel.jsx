@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { relativeTime, categoryLabel } from "../lib/helpers";
+import { relativeTime, categoryLabel, getArticleSummary } from "../lib/helpers";
 import CategoryIcon, { iconKey } from "./CategoryIcon";
 
 function HeroCopy({ article, lang, t, onOpen, exiting = false, onExitEnd }) {
@@ -16,7 +16,7 @@ function HeroCopy({ article, lang, t, onOpen, exiting = false, onExitEnd }) {
         <div className={`category-kicker cat-${iconKey(article.category)}`}><CategoryIcon category={article.category} /><span>{categoryLabel(article.category, lang)}</span></div>
       </div>
       <h1><button disabled={exiting} onClick={() => onOpen(article)}>{article[lang].title}</button></h1>
-      <p className="hero-excerpt">{article[lang].excerpt}</p>
+      <p className="hero-excerpt">{getArticleSummary(article, lang)}</p>
       <div className="hero-meta">
         <span>{article.siteName}</span><span>•</span><span>{t.by} {article.author}</span>
         {publishedTime && <><span>•</span><span>{publishedTime}</span></>}
